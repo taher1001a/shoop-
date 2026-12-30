@@ -597,6 +597,7 @@
       <button class="nav-btn" data-tab="orders">🧾 الفواتير والتقارير</button>
       <button class="nav-btn" data-tab="templates">🎨 قوالب الطباعة</button>
       <button class="nav-btn" data-tab="settings">⚙️ الإعدادات</button>
+      <button id="openQrPairBtn" class="nav-btn" type="button" style="color:#fde047;">📱 ربط الهاتف بـ QR</button>
 
       <div class="sidebar-footer">
         <div id="userEmailLabel" class="user-pill"></div>
@@ -857,11 +858,43 @@
     </div>
   </div>
 
+  <!-- Phone QR Pairing & Data Transfer Modal -->
+  <div id="qrPairBackdrop" class="modal-backdrop" style="z-index: 97;">
+    <div class="modal" style="max-width:460px;text-align:center;">
+      <div class="modal-header">
+        <h3>📱 ربط الهاتف ونقل البيانات عبر QR</h3>
+        <button id="qrPairCloseBtn" class="btn btn-outline btn-sm" type="button">إغلاق</button>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <div style="background:#fff;padding:14px;border-radius:16px;border:2px solid #e2e8f0;display:inline-flex;">
+          <canvas id="qrPairCanvas" width="230" height="230"></canvas>
+        </div>
+        <div id="qrPairStatus" style="font-size:12px;color:#475569;line-height:1.7;">
+          افتح التطبيق على هاتفك ← اضغط <strong>«ربط عبر QR ونقل البيانات»</strong> وامسح هذا الرمز.
+        </div>
+        <div style="width:100%;text-align:right;">
+          <label for="qrPairUrlInput" style="font-size:12px;">رابط الموقع المُضمّن في الرمز</label>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <input id="qrPairUrlInput" type="url" placeholder="https://your-site.netlify.app" style="flex:1;" />
+            <button id="qrPairRefreshBtn" class="btn btn-sm" type="button">تحديث</button>
+          </div>
+        </div>
+        <div style="width:100%;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;text-align:right;font-size:12px;color:#334155;line-height:1.7;">
+          <strong>ملاحظة:</strong> هذا الرمز يربط الهاتف بالرابط واسم ونوع المتجر والعملة فوراً (وبعد المسح اضغط <strong>تسجيل الدخول عبر Google Drive</strong> بنفس الإيميل لنقل جميع المواد والزبائن والديون والفواتير تلقائياً).
+        </div>
+        <button id="qrPairExportJsonBtn" class="btn btn-outline" type="button" style="width:100%;">
+          📥 تصدير ملف نسخة احتياطية JSON للهاتف
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Dedicated hidden mount printed cleanly via @media print -->
   <div id="printMount"></div>
 
   <div id="toast" class="toast"></div>
 
+  <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
@@ -2782,6 +2815,118 @@
     // Initialize default templates before auth settles
     loadPrintTemplates(null);
     renderTemplatesManager();
+
+    // =========================================================================
+    // Phone QR Pairing & Data Transfer Modal
+    // =========================================================================
+    function renderQrOnCanvas(canvas, text) {
+      const ctx = canvas.getContext("2d");
+      const size = canvas.width;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, size, size);
+      if (typeof window.qrcode !== "function") {
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 14px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("تأكد من اتصال الإنترنت لتوليد QR", size / 2, size / 2);
+        return false;
+      }
+      try {
+        const qr = window.qrcode(0, "M");
+        qr.addData(unescape(encodeURIComponent(text)));
+        qr.make();
+        const count = qr.getModuleCount();
+        const margin = 12;
+        const cell = (size - margin * 2) / count;
+        ctx.fillStyle = "#000000";
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) {
+              ctx.fillRect(
+                Math.floor(margin + c * cell),
+                Math.floor(margin + r * cell),
+                Math.ceil(cell),
+                Math.ceil(cell)
+              );
+            }
+          }
+        }
+        return true;
+      } catch (e) {
+        console.error("QR render error", e);
+        return false;
+      }
+    }
+
+    function updateQrPairModal() {
+      const urlInput = $("qrPairUrlInput");
+      const rawUrl = (urlInput.value || "").trim();
+      const safeUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : "";
+      const payload = JSON.stringify({
+        type: "pos_web_link",
+        url: safeUrl,
+        storeName: state.settings.storeName || "",
+        storeType: state.settings.storeBusinessType || "mobiles",
+        currency: state.settings.currencySymbol || "د.ع",
+        email: currentUser?.email || ""
+      });
+      renderQrOnCanvas($("qrPairCanvas"), payload);
+    }
+
+    $("openQrPairBtn").addEventListener("click", () => {
+      const urlInput = $("qrPairUrlInput");
+      if (!urlInput.value) {
+        if (/^https?:\/\//i.test(window.location.href)) {
+          urlInput.value = window.location.href;
+        }
+      }
+      updateQrPairModal();
+      $("qrPairBackdrop").classList.add("open");
+    });
+
+    $("qrPairRefreshBtn").addEventListener("click", () => {
+      updateQrPairModal();
+      showToast("تم تحديث رمز QR");
+    });
+
+    $("qrPairCloseBtn").addEventListener("click", () => {
+      $("qrPairBackdrop").classList.remove("open");
+    });
+
+    $("qrPairBackdrop").addEventListener("click", (e) => {
+      if (e.target === $("qrPairBackdrop")) $("qrPairBackdrop").classList.remove("open");
+    });
+
+    $("qrPairExportJsonBtn").addEventListener("click", () => {
+      const backupPayload = {
+        products: state.products || [],
+        customers: state.customers || [],
+        debtTransactions: state.debts || [],
+        orders: state.orders || [],
+        installments: state.installments || [],
+        categories: state.settings.categories || ["الكل"],
+        stores: state.settings.stores || ["المخزن الرئيسي"],
+        unitTypes: ["قطعة"],
+        appSettings: {
+          storeName: state.settings.storeName || "نظام إدارة المبيعات",
+          invoiceHeader: state.settings.invoiceHeader || "",
+          invoiceFooter: state.settings.invoiceFooter || "",
+          whatsappPaymentMessage: state.settings.whatsappPaymentMessage || "",
+          whatsappDebtMessage: state.settings.whatsappDebtMessage || "",
+          storeBusinessType: state.settings.storeBusinessType || "mobiles"
+        },
+        backupTimestamp: Date.now(),
+        version: 1
+      };
+      const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      const d = new Date().toISOString().slice(0, 10);
+      a.download = `POS_FullBackup_Web_${d}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      showToast("تم تنزيل ملف النسخة الاحتياطية للهاتف");
+    });
   </script>
 </body>
 </html>
