@@ -1,2932 +1,754 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة التحكم السحابية — نقطة بيع</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مولد أكواد تفعيل تطبيق نقطة بيع | لوحة الإدارة</title>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #0f4c81;
-      --primary-hover: #0b3962;
-      --primary-soft: #e0f2fe;
-      --success: #15803d;
-      --success-soft: #dcfce7;
-      --warning: #b45309;
-      --warning-soft: #fef3c7;
-      --danger: #b91c1c;
-      --danger-soft: #fee2e2;
-      --radius: 14px;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --primary: #1565C0;
+      --primary-dark: #0D47A1;
+      --success: #2E7D32;
+      --warning: #EF6C00;
+      --danger: #C62828;
+      --bg: #F5F7FA;
+      --card-bg: #FFFFFF;
+      --text: #212121;
+      --text-muted: #616161;
+      --border: #E0E0E0;
     }
-
-    * { box-sizing: border-box; font-family: 'Cairo', system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
-
-    /* Auth Gate */
-    .auth-screen {
-      min-height: 100vh; display: flex; align-items: center; justify-content: center;
-      padding: 20px; background: linear-gradient(135deg, #0f4c81 0%, #1e3a5f 55%, #0f172a 100%);
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
-    .auth-card {
-      background: var(--surface); border-radius: 22px; padding: 36px 28px;
-      width: 100%; max-width: 440px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.28);
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      line-height: 1.6;
     }
-    .auth-badge {
-      width: 72px; height: 72px; border-radius: 20px; background: var(--primary-soft);
-      color: var(--primary); display: inline-flex; align-items: center; justify-content: center;
-      font-size: 34px; margin-bottom: 14px;
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
     }
-    .auth-card h1 { margin: 0 0 8px; font-size: 24px; font-weight: 800; color: var(--primary); }
-    .auth-card p { margin: 0 0 24px; color: var(--muted); font-size: 14px; line-height: 1.7; }
-    .btn-google {
-      width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-      border: 1px solid #cbd5e1; background: #fff; color: #1e293b; border-radius: 12px;
-      padding: 13px 18px; font-size: 15px; font-weight: 700; cursor: pointer;
-      transition: transform 0.1s, box-shadow 0.15s; box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      padding: 25px 20px;
+      border-radius: 16px;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 15px rgba(21, 101, 192, 0.2);
+      text-align: center;
     }
-    .btn-google:hover { background: #f8fafc; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-    .auth-note {
-      margin-top: 18px; padding: 12px; border-radius: 12px; background: var(--surface-2);
-      color: var(--muted); font-size: 12px; line-height: 1.7; text-align: right;
+    header h1 {
+      font-size: 24px;
+      margin-bottom: 8px;
     }
-
-    /* App Shell */
-    .app-shell { display: none; min-height: 100vh; }
-    .app-shell.active { display: flex; }
-
-    .sidebar {
-      width: 248px; background: var(--primary); color: #fff; flex-shrink: 0;
-      display: flex; flex-direction: column; padding: 18px 12px; gap: 6px;
-      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    header p {
+      font-size: 14px;
+      opacity: 0.9;
     }
-    .brand {
-      display: flex; align-items: center; gap: 10px; padding: 8px 10px 18px;
-      border-bottom: 1px solid rgba(255,255,255,0.14); margin-bottom: 8px;
-    }
-    .brand-icon {
-      width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,0.16);
-      display: flex; align-items: center; justify-content: center; font-size: 20px;
-    }
-    .brand h2 { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.2; }
-    .brand small { opacity: 0.8; font-size: 11px; }
-
-    .nav-btn {
-      display: flex; align-items: center; gap: 10px; width: 100%; border: 0;
-      background: transparent; color: rgba(255,255,255,0.88); padding: 11px 14px;
-      border-radius: 11px; font-size: 14px; font-weight: 600; cursor: pointer; text-align: right;
-      transition: background 0.15s;
-    }
-    .nav-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
-    .nav-btn.active { background: #fff; color: var(--primary); font-weight: 800; }
-    .sidebar-footer { margin-top: auto; border-top: 1px solid rgba(255,255,255,0.14); padding-top: 12px; }
-    .user-pill { font-size: 12px; opacity: 0.92; padding: 6px 10px; word-break: break-all; }
-
-    .main-area { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-    .topbar {
-      background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 20px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-      position: sticky; top: 0; z-index: 20;
-    }
-    .topbar-title { display: flex; align-items: center; gap: 10px; }
-    .topbar-title h1 { margin: 0; font-size: 18px; font-weight: 800; }
-    .sync-badge {
-      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
-      border-radius: 999px; font-size: 12px; font-weight: 700;
-      background: var(--success-soft); color: var(--success);
-    }
-    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-    .sync-badge.warn { background: var(--warning-soft); color: var(--warning); }
-    .sync-badge.err { background: var(--danger-soft); color: var(--danger); }
-
-    .content { padding: 20px; max-width: 1320px; width: 100%; margin: 0 auto; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    /* Cards & Grids */
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 14px; margin-bottom: 20px;
-    }
-    .kpi-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 16px; box-shadow: var(--shadow);
-    }
-    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
-    .kpi-value { font-size: 22px; font-weight: 800; color: var(--primary); }
-    .kpi-card.danger .kpi-value { color: var(--danger); }
-    .kpi-card.success .kpi-value { color: var(--success); }
-    .kpi-card.warning .kpi-value { color: var(--warning); }
-
     .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px;
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
     }
-    .card-header {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+    h2 {
+      font-size: 18px;
+      margin-bottom: 16px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .card-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--primary); }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
-
-    /* Controls */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      border: 1px solid transparent; border-radius: 10px; padding: 9px 14px;
-      font-size: 13px; font-weight: 700; cursor: pointer; min-height: 40px;
-      background: var(--primary); color: #fff; transition: opacity 0.15s, background 0.15s;
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
     }
-    .btn:hover { background: var(--primary-hover); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-success { background: var(--success); }
-    .btn-success:hover { background: #166534; }
-    .btn-warning { background: var(--warning); }
-    .btn-danger { background: var(--danger); }
-    .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
-    .btn-outline:hover { background: var(--surface-2); }
-    .btn-sm { padding: 5px 10px; min-height: 32px; font-size: 12px; border-radius: 8px; }
-
-    input, select, textarea {
-      width: 100%; border: 1px solid #cbd5e1; border-radius: 10px;
-      padding: 9px 12px; font-size: 13px; color: var(--text); background: #fff;
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-muted);
     }
-    input:focus, select:focus, textarea:focus {
-      outline: 2px solid var(--primary-soft); border-color: var(--primary);
+    select, input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
     }
-    label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
-    .toolbar > input { max-width: 300px; }
-    .toolbar > select { max-width: 190px; }
-
-    /* Tables */
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
-    th { background: var(--surface-2); color: #475569; font-weight: 800; font-size: 12px; }
-    tr:last-child td { border-bottom: 0; }
-    .pill {
-      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
-      background: var(--primary-soft); color: var(--primary);
+    select:focus, input:focus {
+      border-color: var(--primary);
     }
-    .pill.ok { background: var(--success-soft); color: var(--success); }
-    .pill.low { background: var(--danger-soft); color: var(--danger); }
-    .pill.warn { background: var(--warning-soft); color: var(--warning); }
-
-    /* POS layout */
-    .pos-layout { display: grid; grid-template-columns: 1.7fr 1fr; gap: 16px; align-items: start; }
-    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
-    .prod-tile {
-      border: 1px solid var(--border); border-radius: 12px; padding: 12px;
-      background: var(--surface); cursor: pointer; transition: border-color 0.15s, transform 0.1s;
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
     }
-    .prod-tile:hover { border-color: var(--primary); transform: translateY(-1px); }
-    .prod-tile .p-name { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
-    .prod-tile .p-price { color: var(--primary); font-weight: 800; font-size: 14px; }
-    .prod-tile .p-stock { font-size: 11px; color: var(--muted); }
-    .cart-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 0; border-bottom: 1px solid var(--border);
+    button {
+      padding: 11px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s, opacity 0.2s;
     }
-    .cart-total {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 18px; font-weight: 800; color: var(--primary); padding: 12px 0;
+    button:active {
+      transform: scale(0.98);
     }
-
-    /* Toast & Modal */
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover {
+      background: #f0f0f0;
+    }
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+    .table-container {
+      overflow-x: auto;
+      margin-top: 15px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: #f8f9fa;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .code-badge {
+      font-family: monospace;
+      font-size: 14px;
+      font-weight: bold;
+      background: #E3F2FD;
+      color: #0D47A1;
+      padding: 4px 8px;
+      border-radius: 6px;
+      display: inline-block;
+      letter-spacing: 1px;
+    }
+    .status-badge {
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+    .status-new {
+      background: #E8F5E9;
+      color: #2E7D32;
+    }
+    .status-used {
+      background: #FFEBEE;
+      color: #C62828;
+    }
+    .action-icons {
+      display: flex;
+      gap: 6px;
+    }
+    .icon-btn {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
     .toast {
-      position: fixed; bottom: 20px; left: 20px; background: #0f172a; color: #fff;
-      padding: 12px 18px; border-radius: 12px; font-size: 13px; font-weight: 700;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.25); z-index: 100; display: none;
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #323232;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
     }
-    .toast.show { display: block; }
-    .toast.err { background: var(--danger); }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 80;
+    .instructions {
+      background: #FFF8E1;
+      border-left: 4px solid #FFA000;
+      border-right: 4px solid #FFA000;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #5D4037;
+      margin-bottom: 20px;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--surface); border-radius: 18px; padding: 22px;
-      width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.25);
+    .instructions ol {
+      margin-right: 20px;
+      margin-top: 6px;
     }
-    .modal h3 { margin: 0 0 14px; color: var(--primary); font-size: 18px; }
-    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
-    .empty { text-align: center; color: var(--muted); padding: 24px; font-size: 13px; }
-    .chip-list { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip {
-      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
-      border-radius: 999px; background: var(--primary-soft); color: var(--primary);
-      font-size: 12px; font-weight: 700;
-    }
-    .chip button { border: 0; background: transparent; color: var(--danger); cursor: pointer; font-weight: 800; }
-
-    .mobile-menu-btn { display: none; }
-    @media (max-width: 900px) {
-      .pos-layout { grid-template-columns: 1fr; }
-      .sidebar {
-        position: fixed; right: -260px; top: 0; bottom: 0; z-index: 90;
-        transition: right 0.2s ease; box-shadow: -8px 0 30px rgba(0,0,0,0.25);
-      }
-      .sidebar.open { right: 0; }
-      .mobile-menu-btn { display: inline-flex; }
-    }
-
-    /* Official Print Preview & Document Styling */
-    .print-modal {
-      background: #e2e8f0; border-radius: 18px; width: 100%; max-width: 920px;
-      max-height: 94vh; display: flex; flex-direction: column; overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.35);
-    }
-    .print-toolbar {
-      background: #fff; border-bottom: 1px solid var(--border); padding: 12px 18px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    }
-    .print-toolbar-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .print-scroll {
-      flex: 1; overflow: auto; padding: 20px; display: flex; justify-content: center; align-items: flex-start;
-    }
-    .print-filter-bar {
-      background: #f8fafc; border-bottom: 1px solid var(--border); padding: 10px 18px;
-      display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px;
-    }
-    .print-filter-bar input[type="date"] { width: auto; padding: 6px 10px; font-size: 12px; }
-
-    /* Print Mount (hidden on screen, shown in preview or via @media print) */
-    #printMount { display: none; }
-
-    .doc-sheet {
-      background: #fff; color: #0f172a; direction: rtl; text-align: right;
-      border: 1px solid #cbd5e1; box-shadow: 0 8px 28px rgba(15, 23, 42, 0.14);
-      position: relative;
-    }
-    .doc-sheet.paper-a4 {
-      width: 210mm; min-height: 148mm; padding: 14mm 16mm; border-radius: 6px;
-    }
-    .doc-sheet.paper-thermal {
-      width: 80mm; padding: 6mm 5mm; border-radius: 4px; font-size: 12px;
-    }
-
-    .doc-header {
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
-      border-bottom: 3px double #0f4c81; padding-bottom: 12px; margin-bottom: 14px;
-    }
-    .paper-thermal .doc-header {
-      flex-direction: column; align-items: center; text-align: center;
-      border-bottom: 2px dashed #0f172a; padding-bottom: 8px; margin-bottom: 10px;
-    }
-    .doc-brand h2 { margin: 0 0 3px; font-size: 22px; font-weight: 800; color: #0f4c81; }
-    .paper-thermal .doc-brand h2 { font-size: 17px; color: #0f172a; }
-    .doc-brand p { margin: 0; font-size: 12px; color: #475569; }
-
-    .doc-badge-box {
-      text-align: left; flex-shrink: 0;
-    }
-    .paper-thermal .doc-badge-box { text-align: center; width: 100%; }
-    .doc-type-title {
-      display: inline-block; padding: 5px 14px; border-radius: 8px;
-      background: #0f4c81; color: #fff; font-weight: 800; font-size: 15px; margin-bottom: 6px;
-    }
-    .doc-type-title.payment { background: #15803d; }
-    .doc-type-title.debt { background: #b45309; }
-    .doc-type-title.statement { background: #0f172a; }
-    .paper-thermal .doc-type-title { font-size: 13px; padding: 3px 10px; border-radius: 4px; }
-    .doc-meta-line { font-size: 11px; color: #334155; line-height: 1.65; }
-
-    .doc-info-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 16px;
-      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;
-      padding: 12px 14px; margin-bottom: 14px; font-size: 13px;
-    }
-    .paper-thermal .doc-info-grid {
-      grid-template-columns: 1fr; padding: 8px; gap: 4px; font-size: 11.5px;
-      border-radius: 4px; background: #fff; border: 1px dashed #94a3b8;
-    }
-    .doc-info-item { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dotted #cbd5e1; padding-bottom: 3px; }
-    .doc-info-item span:first-child { color: #475569; font-weight: 600; }
-    .doc-info-item span:last-child { color: #0f172a; font-weight: 800; }
-
-    .doc-amount-hero {
-      border: 2px solid #0f4c81; border-radius: 12px; padding: 14px 16px;
-      background: #f0f9ff; text-align: center; margin: 14px 0;
-    }
-    .doc-amount-hero.payment { border-color: #15803d; background: #f0fdf4; }
-    .doc-amount-hero.debt { border-color: #b45309; background: #fffbeb; }
-    .doc-amount-hero .lbl { font-size: 12px; color: #475569; font-weight: 700; }
-    .doc-amount-hero .val { font-size: 28px; font-weight: 800; color: #0f172a; margin: 2px 0; }
-    .paper-thermal .doc-amount-hero { padding: 8px; border-width: 1.5px; }
-    .paper-thermal .doc-amount-hero .val { font-size: 20px; }
-    .doc-amount-hero .words { font-size: 12.5px; color: #334155; font-weight: 700; margin-top: 4px; }
-
-    .doc-kpi-row {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0;
-    }
-    .paper-thermal .doc-kpi-row { grid-template-columns: 1fr; gap: 5px; }
-    .doc-kpi-box {
-      border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; text-align: center;
-      background: #f8fafc;
-    }
-    .doc-kpi-box.highlight { border: 2px solid #0f4c81; background: #eff6ff; }
-    .doc-kpi-box.danger { border: 1.5px solid #dc2626; background: #fef2f2; }
-    .doc-kpi-box.success { border: 1.5px solid #16a34a; background: #f0fdf4; }
-    .doc-kpi-box .k-lbl { font-size: 11px; color: #475569; font-weight: 700; }
-    .doc-kpi-box .k-val { font-size: 16px; font-weight: 800; color: #0f172a; margin-top: 2px; }
-
-    .doc-table {
-      width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12px;
-    }
-    .paper-thermal .doc-table { font-size: 10.5px; }
-    .doc-table th, .doc-table td {
-      border: 1px solid #cbd5e1; padding: 7px 8px; text-align: right; white-space: normal;
-    }
-    .paper-thermal .doc-table th, .paper-thermal .doc-table td { padding: 4px 4px; }
-    .doc-table th { background: #0f4c81; color: #fff; font-weight: 700; font-size: 11.5px; }
-    .paper-thermal .doc-table th { background: #e2e8f0; color: #0f172a; font-size: 10.5px; }
-    .doc-table tbody tr:nth-child(even) td { background: #f8fafc; }
-    .doc-table tfoot td { background: #eff6ff; font-weight: 800; border-top: 2px solid #0f4c81; }
-    .doc-num { font-weight: 700; white-space: nowrap; }
-    .doc-num.plus { color: #b45309; }
-    .doc-num.minus { color: #15803d; }
-
-    .doc-note-box {
-      border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 8px;
-      padding: 8px 12px; margin: 10px 0; font-size: 12.5px; line-height: 1.6;
-    }
-
-    .doc-signatures {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 28px;
-      padding-top: 8px;
-    }
-    .paper-thermal .doc-signatures { gap: 12px; margin-top: 16px; }
-    .doc-sig-box { text-align: center; font-size: 12px; color: #334155; font-weight: 700; }
-    .doc-sig-line {
-      margin-top: 28px; border-top: 1px dashed #64748b; padding-top: 4px;
-      font-size: 11px; color: #64748b; font-weight: 600;
-    }
-    .paper-thermal .doc-sig-line { margin-top: 20px; }
-
-    .doc-footer {
-      margin-top: 18px; padding-top: 10px; border-top: 1px solid #cbd5e1;
-      text-align: center; font-size: 11.5px; color: #475569; line-height: 1.6;
-    }
-    .paper-thermal .doc-footer { border-top: 1px dashed #64748b; font-size: 10.5px; }
-
-    @media print {
-      @page { margin: 8mm; }
-      body { background: #fff !important; }
-      #authScreen, #appShell, #modalBackdrop, #printModalBackdrop, #toast { display: none !important; }
-      #printMount { display: block !important; width: 100% !important; }
-      #printMount .doc-sheet {
-        box-shadow: none !important; border: none !important; margin: 0 auto !important;
-        -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
-      }
-      #printMount .doc-sheet.paper-a4 { width: 100% !important; padding: 4mm !important; min-height: auto !important; }
-      #printMount .doc-sheet.paper-thermal { width: 76mm !important; padding: 2mm !important; }
-      .doc-table tr { break-inside: avoid; }
-      .doc-signatures, .doc-amount-hero, .doc-kpi-row { break-inside: avoid; }
-    }
-
-    /* ---- Multi-Template Visual Styles ---- */
-    .doc-sheet {
-      --doc-accent: #0f4c81;
-      --doc-scale: 1;
-      font-size: calc(13px * var(--doc-scale));
-    }
-    .doc-sheet.paper-thermal { font-size: calc(11.5px * var(--doc-scale)); }
-    .doc-logo {
-      max-height: 58px; max-width: 130px; object-fit: contain; display: block;
-      margin-bottom: 6px; border-radius: 6px;
-    }
-    .paper-thermal .doc-logo { max-height: 44px; margin: 0 auto 6px; }
-    .doc-sub-info { font-size: 0.85em; color: #475569; margin-top: 2px; line-height: 1.5; }
-    .doc-stamp-circle {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 72px; height: 72px; border: 2px dashed var(--doc-accent);
-      border-radius: 50%; color: var(--doc-accent); font-size: 10px; font-weight: 800;
-      margin: 8px auto 0; opacity: 0.78; transform: rotate(-10deg);
-    }
-    .paper-thermal .doc-stamp-circle { width: 52px; height: 52px; font-size: 8.5px; }
-    .doc-terms {
-      font-size: 0.82em; color: #475569; margin-top: 10px; padding: 7px 10px;
-      border-right: 3px solid var(--doc-accent); background: #f8fafc; border-radius: 4px; line-height: 1.6;
-    }
-    .doc-barcode-strip {
-      margin-top: 12px; text-align: center; letter-spacing: 3px; font-family: monospace;
-      font-size: 11px; color: #334155; padding-top: 6px;
-    }
-    .doc-barcode-bars {
-      height: 22px; max-width: 220px; margin: 0 auto 3px;
-      background: repeating-linear-gradient(90deg, #0f172a 0 2px, transparent 2px 4px, #0f172a 4px 5px, transparent 5px 8px, #0f172a 8px 11px, transparent 11px 13px);
-      opacity: 0.85;
-    }
-
-    /* Classic */
-    .doc-sheet.tpl-classic .doc-header { border-bottom: 3px double var(--doc-accent); }
-    .doc-sheet.tpl-classic .doc-brand h2 { color: var(--doc-accent); }
-    .doc-sheet.tpl-classic .doc-type-title { background: var(--doc-accent); }
-    .doc-sheet.tpl-classic .doc-table th { background: var(--doc-accent); }
-    .doc-sheet.tpl-classic .doc-table tfoot td { border-top-color: var(--doc-accent); }
-    .doc-sheet.tpl-classic .doc-kpi-box.highlight { border-color: var(--doc-accent); }
-
-    /* Modern */
-    .doc-sheet.tpl-modern { border-radius: 12px; overflow: hidden; }
-    .doc-sheet.tpl-modern .doc-header {
-      background: var(--doc-accent); color: #fff; border-bottom: 0;
-      margin: -14mm -16mm 14px; padding: 12mm 16mm 10mm;
-    }
-    .doc-sheet.tpl-modern.paper-thermal .doc-header {
-      margin: -6mm -5mm 10px; padding: 6mm 5mm;
-    }
-    .doc-sheet.tpl-modern .doc-brand h2,
-    .doc-sheet.tpl-modern .doc-brand p,
-    .doc-sheet.tpl-modern .doc-sub-info,
-    .doc-sheet.tpl-modern .doc-meta-line { color: rgba(255,255,255,0.95); }
-    .doc-sheet.tpl-modern .doc-type-title {
-      background: rgba(255,255,255,0.2) !important; color: #fff; border: 1px solid rgba(255,255,255,0.45);
-      border-radius: 999px;
-    }
-    .doc-sheet.tpl-modern .doc-info-grid { border-radius: 14px; border-color: transparent; background: #f1f5f9; }
-    .doc-sheet.tpl-modern .doc-table th { background: var(--doc-accent); border-color: var(--doc-accent); }
-    .doc-sheet.tpl-modern .doc-amount-hero { border-radius: 16px; border-width: 1.5px; }
-    .doc-sheet.tpl-modern .doc-kpi-box { border-radius: 14px; }
-
-    /* Compact */
-    .doc-sheet.tpl-compact .doc-header {
-      flex-direction: column; align-items: center; text-align: center;
-      border-bottom: 2px dashed var(--doc-accent); padding-bottom: 8px;
-    }
-    .doc-sheet.tpl-compact .doc-logo { margin: 0 auto 6px; }
-    .doc-sheet.tpl-compact .doc-badge-box { text-align: center; width: 100%; }
-    .doc-sheet.tpl-compact .doc-brand h2 { color: var(--doc-accent); font-size: 1.35em; }
-    .doc-sheet.tpl-compact .doc-type-title {
-      background: transparent !important; color: var(--doc-accent);
-      border: 1.5px solid var(--doc-accent); border-radius: 4px; padding: 2px 10px;
-    }
-    .doc-sheet.tpl-compact .doc-info-grid {
-      background: #fff; border: 1px dashed #64748b; border-radius: 4px; padding: 8px 10px;
-    }
-    .doc-sheet.tpl-compact .doc-table th { background: #e2e8f0; color: #0f172a; }
-    .doc-sheet.tpl-compact .doc-amount-hero {
-      background: #fff; border: 1.5px dashed var(--doc-accent); border-radius: 4px;
-    }
-    .doc-sheet.tpl-compact .doc-kpi-box { background: #fff; border-style: dashed; border-radius: 4px; }
-
-    /* Luxury */
-    .doc-sheet.tpl-luxury {
-      border: 3px double var(--doc-accent); outline: 1px solid var(--doc-accent); outline-offset: -8px;
-    }
-    .doc-sheet.tpl-luxury .doc-header {
-      flex-direction: column; align-items: center; text-align: center;
-      border-bottom: 1.5px solid var(--doc-accent); padding-bottom: 12px;
-      background: linear-gradient(180deg, #fffaf5 0%, #ffffff 100%);
-      padding-top: 6px; border-radius: 6px;
-    }
-    .doc-sheet.tpl-luxury .doc-logo { margin: 0 auto 6px; }
-    .doc-sheet.tpl-luxury .doc-badge-box { text-align: center; width: 100%; margin-top: 6px; }
-    .doc-sheet.tpl-luxury .doc-brand h2 { color: var(--doc-accent); font-size: 1.65em; }
-    .doc-sheet.tpl-luxury .doc-type-title {
-      background: var(--doc-accent) !important; border-radius: 4px; padding: 4px 20px;
-      letter-spacing: 0.4px;
-    }
-    .doc-sheet.tpl-luxury .doc-info-grid { background: #fffaf5; border-color: var(--doc-accent); }
-    .doc-sheet.tpl-luxury .doc-table th { background: var(--doc-accent); border-color: var(--doc-accent); }
-    .doc-sheet.tpl-luxury .doc-table tfoot td { background: #fffaf5; border-top: 2px solid var(--doc-accent); }
-    .doc-sheet.tpl-luxury .doc-amount-hero { background: #fffaf5; border: 2px double var(--doc-accent); }
-    .doc-sheet.tpl-luxury .doc-kpi-box.highlight { border-color: var(--doc-accent); background: #fffaf5; }
-
-    @media print {
-      #printMount .doc-sheet.tpl-modern .doc-header { margin: -4mm -4mm 10px !important; padding: 8mm 10mm !important; }
-      #printMount .doc-sheet.tpl-modern.paper-thermal .doc-header { margin: -2mm -2mm 8px !important; padding: 4mm 3mm !important; }
-    }
-
-    /* Templates Manager UI */
-    .tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-    .tpl-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow);
-      position: relative; transition: border-color 0.15s;
-    }
-    .tpl-card.is-default { border: 2px solid var(--primary); }
-    .tpl-swatch {
-      height: 10px; border-radius: 999px; width: 100%;
-    }
-    .tpl-meta { font-size: 12px; color: var(--muted); line-height: 1.6; }
-    .tpl-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
-
-    /* Split Editor Modal */
-    .editor-modal {
-      background: var(--surface); border-radius: 18px; width: 100%; max-width: 1180px;
-      max-height: 94vh; display: flex; flex-direction: column; overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.35);
-    }
-    .editor-body {
-      display: grid; grid-template-columns: 1fr 1.15fr; flex: 1; min-height: 0; overflow: hidden;
-    }
-    .editor-form-pane {
-      padding: 16px 18px; overflow-y: auto; border-left: 1px solid var(--border);
-      display: flex; flex-direction: column; gap: 12px;
-    }
-    .editor-preview-pane {
-      background: #e2e8f0; overflow: auto; padding: 18px;
-      display: flex; justify-content: center; align-items: flex-start;
-    }
-    .editor-preview-pane .doc-sheet.paper-a4 { transform: scale(0.76); transform-origin: top center; }
-    .editor-section-title {
-      font-size: 13px; font-weight: 800; color: var(--primary);
-      border-bottom: 1px solid var(--border); padding-bottom: 4px; margin-top: 4px;
-    }
-    .toggle-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 10px; font-size: 12.5px;
-    }
-    .toggle-item {
-      display: flex; align-items: center; gap: 6px; cursor: pointer; margin: 0; font-weight: 600;
-    }
-    .toggle-item input { width: auto; }
-    @media (max-width: 960px) {
-      .editor-body { grid-template-columns: 1fr; overflow-y: auto; }
-      .editor-form-pane { border-left: 0; border-bottom: 1px solid var(--border); overflow-y: visible; }
-      .editor-preview-pane .doc-sheet.paper-a4 { transform: scale(0.55); }
+    .sync-box {
+      background: #E8F5E9;
+      border: 1px dashed var(--success);
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 15px;
+      font-size: 13px;
     }
   </style>
 </head>
 <body>
 
-  <!-- Auth Gate -->
-  <section id="authScreen" class="auth-screen">
-    <div class="auth-card">
-      <div class="auth-badge">🏪</div>
-      <h1>نقطة بيع — لوحة التحكم</h1>
-      <p>سجّل الدخول بنفس حساب Google المستخدم في تطبيق الهاتف لمزامنة المواد والزبائن والديون والفواتير والأقساط لحظياً بالاتجاهين.</p>
-      <button id="googleLoginBtn" class="btn-google" type="button">
-        <span>🔑</span>
-        <span>تسجيل الدخول بحساب Google</span>
-      </button>
-      <div id="authError" style="color:#b91c1c;font-size:13px;margin-top:12px;display:none;"></div>
-      <div class="auth-note">
-        <strong>ملاحظة سريعة:</strong><br/>
-        تعمل هذه اللوحة مباشرة عبر Firebase Firestore بنفس قاعدة البيانات الخاصة بتطبيق الأندرويد. أي تغيير تنفذه هنا يظهر فوراً على الهاتف، والعكس صحيح.
+<div class="container">
+  <header>
+    <h1>🔐 لوحة توليد أكواد الاشتراك لتطبيق نقطة بيع</h1>
+    <p>توليد أكواد سريعة للاستخدام لمرة واحدة وإرسالها مباشرة للزبائن عبر واتساب</p>
+  </header>
+
+  <div class="instructions">
+    <strong>💡 كيف تستخدم هذه الصفحة؟</strong>
+    <ol>
+      <li>اختر نوع الاشتراك (شهري، 6 أشهر، سنوي، أو مدى الحياة).</li>
+      <li>اضغط <strong>"توليد الأكواد"</strong> لإنشاء أكواد فريدة.</li>
+      <li>بمجرد استلامك الحوالة من الزبون (زين كاش أو آسيا حوالة)، اضغط <strong>"إرسال عبر واتساب"</strong> أو <strong>"نسخ"</strong> وأرسل الكود فوراً!</li>
+      <li>جميع الأكواد تُحفظ تلقائياً في متصفحك حتى لا تضيع عند إغلاق الصفحة.</li>
+    </ol>
+  </div>
+
+  <div class="card" style="border: 2px solid var(--success); background: #F1F8E9;">
+    <h2 style="color: var(--success);">🌐 التفعيل المباشر أونلاين برقم الحساب / كود الجهاز</h2>
+    <p style="font-size: 13px; color: #2E7D32; margin-bottom: 14px;">فقط الصق كود الحساب / الجهاز الذي يرسله لك الزبون (من شاشة «الحساب» أو «الإعدادات»)، واختر المدة (أسبوعي / شهري / دائمي) واضغط تفعيل — سيتفعل تطبيقه تلقائياً أونلاين!</p>
+    <div class="grid">
+      <div>
+        <label for="directDeviceId">رقم الحساب / كود الجهاز (Device ID):</label>
+        <input type="text" id="directDeviceId" placeholder="مثال: ID_A1B2C3D4E5F67890" dir="ltr" style="font-family: monospace; font-weight: bold;">
+      </div>
+      <div>
+        <label for="directCustomerName">اسم الزبون / المحل (اختياري):</label>
+        <input type="text" id="directCustomerName" placeholder="مثال: محل النور للموبايلات">
+      </div>
+      <div>
+        <label for="directPlanType">مدة التفعيل أونلاين:</label>
+        <select id="directPlanType">
+          <option value="ONE_WEEK">اشتراك أسبوعي (7 أيام)</option>
+          <option value="ONE_MONTH" selected>اشتراك شهري (30 يوماً)</option>
+          <option value="SIX_MONTHS">اشتراك 6 أشهر (180 يوماً)</option>
+          <option value="ONE_YEAR">اشتراك سنوي (365 يوماً)</option>
+          <option value="LIFETIME">تفعيل دائم (مدى الحياة)</option>
+        </select>
       </div>
     </div>
-  </section>
-
-  <!-- Main App Shell -->
-  <div id="appShell" class="app-shell">
-    <aside id="sidebar" class="sidebar">
-      <div class="brand">
-        <div class="brand-icon">🏪</div>
-        <div>
-          <h2 id="sidebarStoreName">نقطة بيع</h2>
-          <small>مزامنة سحابية فورية</small>
-        </div>
-      </div>
-
-      <button class="nav-btn active" data-tab="dashboard">📊 لوحة الملخص</button>
-      <button class="nav-btn" data-tab="pos">🛒 الكاشير السريع</button>
-      <button class="nav-btn" data-tab="products">📦 المواد والمخزن</button>
-      <button class="nav-btn" data-tab="customers">👥 الزبائن والديون</button>
-      <button class="nav-btn" data-tab="installments">💳 الأقساط</button>
-      <button class="nav-btn" data-tab="orders">🧾 الفواتير والتقارير</button>
-      <button class="nav-btn" data-tab="templates">🎨 قوالب الطباعة</button>
-      <button class="nav-btn" data-tab="settings">⚙️ الإعدادات</button>
-      <button id="openQrPairBtn" class="nav-btn" type="button" style="color:#fde047;">📱 ربط الهاتف بـ QR</button>
-
-      <div class="sidebar-footer">
-        <div id="userEmailLabel" class="user-pill"></div>
-        <button id="logoutBtn" class="nav-btn" style="color:#fecaca;">🚪 تسجيل الخروج</button>
-      </div>
-    </aside>
-
-    <div class="main-area">
-      <header class="topbar">
-        <div class="topbar-title">
-          <button id="mobileMenuBtn" class="btn btn-outline btn-sm mobile-menu-btn" type="button">☰</button>
-          <h1 id="pageTitle">لوحة الملخص</h1>
-        </div>
-        <div id="syncBadge" class="sync-badge warn">
-          <span class="sync-dot"></span>
-          <span id="syncText">جاري الاتصال...</span>
-        </div>
-      </header>
-
-      <main class="content">
-        <!-- Dashboard -->
-        <section id="tab-dashboard" class="tab-panel active">
-          <div class="kpi-grid">
-            <div class="kpi-card"><div class="kpi-label">إجمالي المبيعات</div><div id="kpiSales" class="kpi-value">0</div></div>
-            <div class="kpi-card success"><div class="kpi-label">رصيد الصندوق النقدي</div><div id="kpiCash" class="kpi-value">0</div></div>
-            <div class="kpi-card danger"><div class="kpi-label">صافي ديون الزبائن</div><div id="kpiDebts" class="kpi-value">0</div></div>
-            <div class="kpi-card warning"><div class="kpi-label">الأقساط المتبقية</div><div id="kpiInstallments" class="kpi-value">0</div></div>
-            <div class="kpi-card"><div class="kpi-label">عدد المواد / الزبائن</div><div id="kpiCounts" class="kpi-value">0 / 0</div></div>
-          </div>
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-header"><h3 class="card-title">أحدث الفواتير</h3></div>
-              <div class="table-wrap"><table><thead><tr><th>الزبون</th><th>النوع</th><th>المبلغ</th><th>التاريخ</th></tr></thead><tbody id="recentOrdersBody"></tbody></table></div>
-            </div>
-            <div class="card">
-              <div class="card-header"><h3 class="card-title">تنبيهات انخفاض المخزون</h3></div>
-              <div class="table-wrap"><table><thead><tr><th>المادة</th><th>المتوفر</th><th>الحد الأدنى</th></tr></thead><tbody id="lowStockBody"></tbody></table></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- POS -->
-        <section id="tab-pos" class="tab-panel">
-          <div class="pos-layout">
-            <div class="card">
-              <div class="toolbar">
-                <input id="posSearch" type="search" placeholder="ابحث بالاسم أو الباركود..." />
-                <select id="posCategoryFilter"><option value="الكل">كل التصنيفات</option></select>
-              </div>
-              <div id="posProductGrid" class="product-grid"></div>
-            </div>
-            <div class="card">
-              <div class="card-header">
-                <h3 class="card-title">سلة البيع</h3>
-                <button id="clearCartBtn" class="btn btn-outline btn-sm" type="button">تفريغ</button>
-              </div>
-              <div id="posCartList"></div>
-              <div class="cart-total"><span>الإجمالي</span><span id="posCartTotal">0</span></div>
-              <div style="margin-bottom:10px;">
-                <label>الزبون</label>
-                <select id="posCustomerSelect"></select>
-              </div>
-              <div class="form-grid" style="grid-template-columns:1fr 1fr;">
-                <button id="checkoutCashBtn" class="btn btn-success" type="button">💵 بيع نقدي</button>
-                <button id="checkoutCreditBtn" class="btn btn-warning" type="button">📝 بيع آجل (دين)</button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Products -->
-        <section id="tab-products" class="tab-panel">
-          <div class="card">
-            <div class="card-header">
-              <h3 class="card-title">المواد والمخزن</h3>
-              <button id="openAddProductBtn" class="btn" type="button">+ إضافة مادة</button>
-            </div>
-            <div class="toolbar">
-              <input id="prodSearch" type="search" placeholder="ابحث بالاسم أو الباركود..." />
-              <select id="prodCategoryFilter"><option value="الكل">كل التصنيفات</option></select>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>المادة</th><th>الباركود</th><th>التصنيف</th><th>السعر</th><th>المخزون</th><th>إجراءات</th></tr></thead>
-                <tbody id="productsTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- Customers & Debts -->
-        <section id="tab-customers" class="tab-panel">
-          <div class="card">
-            <div class="card-header">
-              <h3 class="card-title">الزبائن وسجل الديون</h3>
-              <button id="openAddCustomerBtn" class="btn" type="button">+ إضافة زبون</button>
-            </div>
-            <div class="toolbar">
-              <input id="custSearch" type="search" placeholder="ابحث باسم الزبون أو هاتفه..." />
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>الزبون</th><th>الهاتف</th><th>الرصيد المتبقي</th><th>إجراءات</th></tr></thead>
-                <tbody id="customersTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- Installments -->
-        <section id="tab-installments" class="tab-panel">
-          <div class="card">
-            <div class="card-header">
-              <h3 class="card-title">عقود الأقساط</h3>
-              <button id="openAddInstallmentBtn" class="btn" type="button">+ عقد تقسيط جديد</button>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>الزبون</th><th>السلعة</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th>الاستحقاق القادم</th><th>إجراءات</th></tr></thead>
-                <tbody id="installmentsTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- Orders -->
-        <section id="tab-orders" class="tab-panel">
-          <div class="card">
-            <div class="card-header">
-              <h3 class="card-title">الفواتير والتقارير</h3>
-              <select id="orderTypeFilter" style="max-width:180px;">
-                <option value="ALL">الكل</option>
-                <option value="CASH">نقدي فقط</option>
-                <option value="CREDIT">آجل فقط</option>
-              </select>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>التاريخ</th><th>الزبون</th><th>النوع</th><th>المواد</th><th>الإجمالي</th><th>إجراءات</th></tr></thead>
-                <tbody id="ordersTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- Print Templates Tab -->
-        <section id="tab-templates" class="tab-panel">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3 class="card-title">قوالب الطباعة الرسمية</h3>
-                <small style="color:var(--muted);">اختر أي قالب، كرّره، أو عدّل جميع تفاصيله (الشعار، اللون، العنوان، الهاتف، الشروط، التوقيعات، وحجم الخط).</small>
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button id="createTemplateBtn" class="btn" type="button">+ قالب جديد</button>
-                <button id="exportTemplatesBtn" class="btn btn-outline" type="button">تصدير JSON</button>
-                <button id="importTemplatesBtn" class="btn btn-outline" type="button">استيراد JSON</button>
-                <input id="importTemplatesInput" type="file" accept="application/json" style="display:none;" />
-              </div>
-            </div>
-            <div id="templatesGrid" class="tpl-grid"></div>
-          </div>
-        </section>
-
-        <!-- Settings -->
-        <section id="tab-settings" class="tab-panel">
-          <div class="card">
-            <div class="card-header"><h3 class="card-title">إعدادات المتجر</h3></div>
-            <div class="form-grid">
-              <div><label>اسم المتجر</label><input id="setStoreName" type="text" /></div>
-              <div><label>رمز العملة</label><input id="setCurrency" type="text" placeholder="د.ع" /></div>
-              <div><label>ترويسة الفاتورة</label><input id="setHeader" type="text" /></div>
-              <div><label>تذييل الفاتورة</label><input id="setFooter" type="text" /></div>
-            </div>
-            <div style="margin-top:12px;">
-              <label>قالب رسالة واتساب للتسديد ({name}, {amount}, {new_total})</label>
-              <textarea id="setWaPayment" rows="2"></textarea>
-            </div>
-            <div style="margin-top:12px;">
-              <label>قالب رسالة واتساب لإضافة دين ({name}, {amount}, {note}, {new_total})</label>
-              <textarea id="setWaDebt" rows="2"></textarea>
-            </div>
-            <div style="margin-top:16px;">
-              <label>التصنيفات</label>
-              <div style="display:flex;gap:8px;margin-bottom:10px;">
-                <input id="newCategoryInput" type="text" placeholder="أضف تصنيفاً جديداً..." style="max-width:260px;" />
-                <button id="addCategoryBtn" class="btn btn-outline" type="button">إضافة</button>
-              </div>
-              <div id="categoriesList" class="chip-list"></div>
-            </div>
-            <div style="margin-top:18px;">
-              <button id="saveSettingsBtn" class="btn" type="button">💾 حفظ الإعدادات ومزامنتها للهاتف</button>
-            </div>
-          </div>
-        </section>
-      </main>
+    <div class="actions">
+      <button class="btn-success" onclick="activateDeviceOnline()">🚀 تفعيل الجهاز أونلاين الآن</button>
+    </div>
+    <div id="directStatusMsg" style="margin-top: 10px; font-size: 13px; font-weight: bold; display: none;"></div>
+    <div class="table-container" style="margin-top: 14px; background: white; border-radius: 10px; padding: 6px;">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>كود الحساب / الجهاز</th>
+            <th>الزبون</th>
+            <th>المدة</th>
+            <th>تنتهي في</th>
+            <th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="directDevicesBody"></tbody>
+      </table>
     </div>
   </div>
 
-  <!-- Generic Modal -->
-  <div id="modalBackdrop" class="modal-backdrop">
-    <div class="modal">
-      <h3 id="modalTitle"></h3>
-      <div id="modalBody"></div>
-      <div id="modalActions" class="modal-actions"></div>
+  <div class="card">
+    <h2>⚡ إعدادات التوليد السريع</h2>
+    <div class="grid">
+      <div>
+        <label for="planType">نوع الاشتراك:</label>
+        <select id="planType">
+          <option value="ONE_DAY">اشتراك يومي (1 يوم)</option>
+          <option value="ONE_WEEK">اشتراك أسبوعي (7 أيام)</option>
+          <option value="ONE_MONTH">اشتراك شهري (30 يوماً)</option>
+          <option value="SIX_MONTHS">اشتراك 6 أشهر (180 يوماً)</option>
+          <option value="ONE_YEAR" selected>اشتراك سنوي (1 سنة - 365 يوماً)</option>
+          <option value="LIFETIME">تفعيل دائم (مدى الحياة)</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="codeCount">عدد الأكواد المطلوبة:</label>
+        <select id="codeCount">
+          <option value="1" selected>1 كود واحد فقط</option>
+          <option value="5">5 أكواد دفعة واحدة</option>
+          <option value="10">10 أكواد دفعة واحدة</option>
+          <option value="25">25 كود دفعة واحدة</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="codePrefix">بادئة الكود (اختياري):</label>
+        <input type="text" id="codePrefix" placeholder="مثال: IQ-POS" value="POS">
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-primary" onclick="generateCodes()">✨ توليد الأكواد الآن</button>
+      <button class="btn-outline" onclick="exportToCSV()">📥 تصدير إلى Excel (CSV)</button>
+      <button class="btn-danger" onclick="clearAllCodes()">🗑️ مسح السجل</button>
+    </div>
+
+    <div class="sync-box">
+      <label for="sheetApiUrl"><strong>🔗 ربط سيرفر Google Sheets السحابي (اختياري):</strong></label>
+      <input type="text" id="sheetApiUrl" placeholder="الصق رابط Google Apps Script Web App هنا لمزامنة الأكواد أونلاين تلقائياً" style="margin-top: 6px;">
+      <small style="color: #2E7D32; display: block; margin-top: 4px;">عند وضع الرابط، يتم رفع الكود تلقائياً للسيرفر السحابي فور توليده وحفظه.</small>
     </div>
   </div>
 
-  <!-- Official Print Preview Modal -->
-  <div id="printModalBackdrop" class="modal-backdrop" style="z-index: 95;">
-    <div class="print-modal">
-      <div class="print-toolbar">
-        <div class="print-toolbar-group">
-          <strong id="printModalTitle" style="color:#0f4c81;font-size:15px;">معاينة الطباعة</strong>
-          <select id="printTemplateSelect" style="width:auto;padding:6px 10px;font-size:12px;" title="اختر قالب الطباعة"></select>
-          <select id="printPaperSize" style="width:auto;padding:6px 10px;font-size:12px;">
-            <option value="a4">ورق A4 رسمي</option>
-            <option value="thermal">إيصال حراري 80mm</option>
-          </select>
-          <button id="printEditTemplateBtn" class="btn btn-outline btn-sm" type="button">✏️ تعديل القالب</button>
-        </div>
-        <div class="print-toolbar-group">
-          <button id="printWaShareBtn" class="btn btn-success btn-sm" type="button" style="display:none;">📲 إرسال واتساب</button>
-          <button id="printExecuteBtn" class="btn btn-sm" type="button">🖨️ طباعة / حفظ PDF</button>
-          <button id="printCloseBtn" class="btn btn-outline btn-sm" type="button">إغلاق</button>
+  <div class="card" style="border-right: 4px solid var(--primary);">
+    <h2>⭐ أكواد رسمية جاهزة وفورية للتفعيل (بدون الحاجة لمزامنة)</h2>
+    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">يمكنك نسخ هذه الأكواد المعتمدة وإرسالها للعملاء فوراً وتعمل مباشرة في التطبيق:</p>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;">
+      <div style="background: #E8F5E9; padding: 10px 14px; border-radius: 8px; border: 1px solid #C8E6C9;">
+        <span style="font-size: 12px; font-weight: bold; color: #2E7D32;">🌟 دائمي (مدى الحياة - 60 ألف):</span>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+          <code style="font-size: 15px; font-weight: bold; color: #1B5E20;">PRO-2025</code>
+          <button class="icon-btn btn-outline" onclick="copyCode('PRO-2025')">نسخ</button>
         </div>
       </div>
-      <div id="printDateFilterBar" class="print-filter-bar" style="display:none;">
-        <strong>تصفية الفترة:</strong>
-        <label style="margin:0;display:inline-flex;align-items:center;gap:6px;">من <input id="stmtDateFrom" type="date" /></label>
-        <label style="margin:0;display:inline-flex;align-items:center;gap:6px;">إلى <input id="stmtDateTo" type="date" /></label>
-        <button id="stmtApplyFilterBtn" class="btn btn-outline btn-sm" type="button">تطبيق</button>
-        <button id="stmtClearFilterBtn" class="btn btn-outline btn-sm" type="button">كل الحركات</button>
-      </div>
-      <div class="print-scroll">
-        <div id="printPreviewHost"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Interactive Print Template Editor Modal -->
-  <div id="tplEditorBackdrop" class="modal-backdrop" style="z-index: 98;">
-    <div class="editor-modal">
-      <div class="print-toolbar">
-        <strong id="tplEditorTitle" style="color:#0f4c81;font-size:16px;">تعديل قالب الطباعة</strong>
-        <div class="print-toolbar-group">
-          <button id="tplSaveBtn" class="btn btn-sm" type="button">💾 حفظ القالب</button>
-          <button id="tplDuplicateFromEditorBtn" class="btn btn-outline btn-sm" type="button">📄 حفظ كنسخة جديدة</button>
-          <button id="tplCloseEditorBtn" class="btn btn-outline btn-sm" type="button">إغلاق</button>
+      <div style="background: #E3F2FD; padding: 10px 14px; border-radius: 8px; border: 1px solid #BBDEFB;">
+        <span style="font-size: 12px; font-weight: bold; color: #1565C0;">📅 سنوي (1 سنة - 25 ألف):</span>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+          <code style="font-size: 15px; font-weight: bold; color: #0D47A1;">VIP-2025</code>
+          <button class="icon-btn btn-outline" onclick="copyCode('VIP-2025')">نسخ</button>
         </div>
       </div>
-      <div class="editor-body">
-        <div id="tplEditorForm" class="editor-form-pane"></div>
-        <div class="editor-preview-pane">
-          <div id="tplEditorPreviewHost"></div>
+      <div style="background: #EDE7F6; padding: 10px 14px; border-radius: 8px; border: 1px solid #D1C4E9;">
+        <span style="font-size: 12px; font-weight: bold; color: #512DA8;">⏳ نصف سنوي (6 أشهر - 15 ألف):</span>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+          <code style="font-size: 15px; font-weight: bold; color: #311B92;">SIX-2025</code>
+          <button class="icon-btn btn-outline" onclick="copyCode('SIX-2025')">نسخ</button>
+        </div>
+      </div>
+      <div style="background: #FFF3E0; padding: 10px 14px; border-radius: 8px; border: 1px solid #FFE0B2;">
+        <span style="font-size: 12px; font-weight: bold; color: #E65100;">🗓️ شهري (1 شهر):</span>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+          <code style="font-size: 15px; font-weight: bold; color: #BF360C;">1MONTH-POS</code>
+          <button class="icon-btn btn-outline" onclick="copyCode('1MONTH-POS')">نسخ</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Phone QR Pairing & Data Transfer Modal -->
-  <div id="qrPairBackdrop" class="modal-backdrop" style="z-index: 97;">
-    <div class="modal" style="max-width:460px;text-align:center;">
-      <div class="modal-header">
-        <h3>📱 ربط الهاتف ونقل البيانات عبر QR</h3>
-        <button id="qrPairCloseBtn" class="btn btn-outline btn-sm" type="button">إغلاق</button>
-      </div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
-        <div style="background:#fff;padding:14px;border-radius:16px;border:2px solid #e2e8f0;display:inline-flex;">
-          <canvas id="qrPairCanvas" width="230" height="230"></canvas>
-        </div>
-        <div id="qrPairStatus" style="font-size:12px;color:#475569;line-height:1.7;">
-          افتح التطبيق على هاتفك ← اضغط <strong>«ربط عبر QR ونقل البيانات»</strong> وامسح هذا الرمز.
-        </div>
-        <div style="width:100%;text-align:right;">
-          <label for="qrPairUrlInput" style="font-size:12px;">رابط الموقع المُضمّن في الرمز</label>
-          <div style="display:flex;gap:8px;margin-top:4px;">
-            <input id="qrPairUrlInput" type="url" placeholder="https://your-site.netlify.app" style="flex:1;" />
-            <button id="qrPairRefreshBtn" class="btn btn-sm" type="button">تحديث</button>
-          </div>
-        </div>
-        <div style="width:100%;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;text-align:right;font-size:12px;color:#334155;line-height:1.7;">
-          <strong>ملاحظة:</strong> هذا الرمز يربط الهاتف بالرابط واسم ونوع المتجر والعملة فوراً (وبعد المسح اضغط <strong>تسجيل الدخول عبر Google Drive</strong> بنفس الإيميل لنقل جميع المواد والزبائن والديون والفواتير تلقائياً).
-        </div>
-        <button id="qrPairExportJsonBtn" class="btn btn-outline" type="button" style="width:100%;">
-          📥 تصدير ملف نسخة احتياطية JSON للهاتف
-        </button>
-      </div>
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <h2>📋 سجل الأكواد المتوفرة (<span id="totalCodesCount">0</span>)</h2>
+      <input type="text" id="searchInput" placeholder="🔍 بحث في الأكواد..." oninput="renderTable()" style="max-width: 200px;">
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>كود التفعيل</th>
+            <th>نوع الاشتراك</th>
+            <th>الحالة</th>
+            <th>تاريخ الإنشاء</th>
+            <th>إجراءات سريعة</th>
+          </tr>
+        </thead>
+        <tbody id="codesTableBody">
+          <!-- Codes will be injected here -->
+        </tbody>
+      </table>
     </div>
   </div>
+</div>
 
-  <!-- Dedicated hidden mount printed cleanly via @media print -->
-  <div id="printMount"></div>
+<div id="toast" class="toast">تم النسخ بنجاح!</div>
 
-  <div id="toast" class="toast"></div>
+<script>
+  const STORAGE_KEY = 'pos_generated_licenses_v1';
+  const DIRECT_DEVICES_KEY = 'pos_direct_activated_devices_v1';
+  const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbxR8L7v4q-QVh0ERbPqbSpTL19Q4UZ7kBS-kauaZYqsJ04vGSDZziQXt_0XVE4EPTM6vA/exec';
+  let licenses = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  let directDevices = JSON.parse(localStorage.getItem(DIRECT_DEVICES_KEY) || '[]');
 
-  <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore, collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  document.addEventListener('DOMContentLoaded', () => {
+    const savedUrl = localStorage.getItem('pos_sheet_api_url') || DEFAULT_SYNC_URL;
+    document.getElementById('sheetApiUrl').value = savedUrl;
+    document.getElementById('sheetApiUrl').addEventListener('change', (e) => {
+      localStorage.setItem('pos_sheet_api_url', e.target.value.trim());
+      showToast('تم حفظ رابط سيرفر المزامنة!');
+    });
+    renderTable();
+    renderDirectDevices();
+  });
 
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyA-L7mDb6q2VdqgfDUKzJmsj-nq1NstyYo",
-      authDomain: "gen-lang-client-0119453553.firebaseapp.com",
-      projectId: "gen-lang-client-0119453553",
-      storageBucket: "gen-lang-client-0119453553.firebasestorage.app",
-      messagingSenderId: "866766104659"
-    };
-    const DATABASE_ID = "ai-studio-android-52bb4814-3fb8-4f13-93b3-c6b280d5b9fc";
+  function normalizeDeviceIdInput(raw) {
+    const clean = (raw || '').trim().toUpperCase().replace(/[^A-Z0-9_]/g, '');
+    if (!clean) return '';
+    return clean.startsWith('ID_') ? clean : ('ID_' + clean);
+  }
 
-    const app = initializeApp(FIREBASE_CONFIG);
-    const auth = getAuth(app);
-    const db = getFirestore(app, DATABASE_ID);
-    const provider = new GoogleAuthProvider();
+  function getPlanDurationMs(plan) {
+    switch (plan) {
+      case 'ONE_DAY': return 1 * 86400000;
+      case 'ONE_WEEK': return 7 * 86400000;
+      case 'ONE_MONTH': return 30 * 86400000;
+      case 'SIX_MONTHS': return 180 * 86400000;
+      case 'ONE_YEAR': return 365 * 86400000;
+      case 'LIFETIME': return -1;
+      default: return 30 * 86400000;
+    }
+  }
 
-    // App State
-    const state = {
-      uid: null,
-      unsubs: [],
-      products: [],
-      customers: [],
-      debts: [],
-      orders: [],
-      installments: [],
-      settings: {
-        storeName: "نقطة بيع",
-        currencySymbol: "د.ع",
-        invoiceHeader: "شكراً لتسوقكم معنا",
-        invoiceFooter: "البضاعة المباعة لا ترد ولا تستبدل",
-        whatsappPaymentMessage: "مرحباً {name}، تم استلام مبلغ {amount} {currency} بنجاح. المتبقي: {new_total} {currency}.",
-        whatsappDebtMessage: "مرحباً {name}، تم إضافة مبلغ {amount} {currency} ({note}). الرصيد الحالي: {new_total} {currency}.",
-        storeBusinessType: "mobiles",
-        categories: ["الكل", "عام"],
-        stores: ["المخزن الرئيسي"]
-      },
-      settingsExists: false,
-      cart: []
-    };
+  function nextDevSlotFor(deviceId) {
+    const used = directDevices.filter(d => d.deviceId === deviceId).length;
+    return Math.min(6, (used % 6) + 1);
+  }
 
-    const $ = (id) => document.getElementById(id);
-    const el = (tag, attrs = {}, children = []) => {
-      const node = document.createElement(tag);
-      for (const [k, v] of Object.entries(attrs)) {
-        if (k === "class") node.className = v;
-        else if (k === "text") node.textContent = v;
-        else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2).toLowerCase(), v);
-        else node.setAttribute(k, v);
-      }
-      for (const c of children) {
-        if (c != null) node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
-      }
-      return node;
-    };
+  async function activateDeviceOnline() {
+    const rawId = document.getElementById('directDeviceId').value;
+    const deviceId = normalizeDeviceIdInput(rawId);
+    const customerName = document.getElementById('directCustomerName').value.trim() || 'عميل';
+    const plan = document.getElementById('directPlanType').value;
+    const msgEl = document.getElementById('directStatusMsg');
+    const syncUrl = (document.getElementById('sheetApiUrl').value || DEFAULT_SYNC_URL).trim();
 
-    const fmtMoney = (n) => `${Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 })} ${state.settings.currencySymbol || "د.ع"}`;
-    const fmtDate = (ms) => ms ? new Date(Number(ms)).toLocaleString("ar-IQ", { dateStyle: "short", timeStyle: "short" }) : "-";
-    const genId = () => crypto.randomUUID ? crypto.randomUUID() : `id_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
-
-    let toastTimer = null;
-    function showToast(msg, isError = false) {
-      const t = $("toast");
-      t.textContent = msg;
-      t.className = isError ? "toast show err" : "toast show";
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { t.className = "toast"; }, 3200);
+    if (!deviceId || deviceId.length < 6) {
+      msgEl.style.display = 'block';
+      msgEl.style.color = '#C62828';
+      msgEl.innerText = 'يرجى إدخال كود حساب / جهاز صحيح (مثال: ID_A1B2C3D4E5F6)';
+      return;
     }
 
-    function setSyncStatus(mode, text) {
-      const badge = $("syncBadge");
-      badge.className = mode === "ok" ? "sync-badge" : mode === "err" ? "sync-badge err" : "sync-badge warn";
-      $("syncText").textContent = text;
-    }
+    const nowMs = Date.now();
+    const durationMs = getPlanDurationMs(plan);
+    const expiryMs = durationMs === -1 ? -1 : (nowMs + durationMs);
+    const expiryLabel = expiryMs === -1
+      ? 'مدى الحياة (دائمي)'
+      : new Date(expiryMs).toLocaleDateString('ar-IQ');
+    const slot = nextDevSlotFor(deviceId);
+    const devKey = `DEV${slot}-${deviceId}`;
+    const payload = `${plan}|EXP:${expiryMs}|ACT:${nowMs}|CODE:ADMIN_${plan}`;
 
-    // Modal helpers
-    function openModal(title, bodyNode, actions = []) {
-      $("modalTitle").textContent = title;
-      const body = $("modalBody");
-      body.innerHTML = "";
-      body.appendChild(bodyNode);
-      const act = $("modalActions");
-      act.innerHTML = "";
-      actions.forEach((a) => act.appendChild(a));
-      $("modalBackdrop").classList.add("open");
-    }
-    function closeModal() { $("modalBackdrop").classList.remove("open"); }
-    $("modalBackdrop").addEventListener("click", (e) => { if (e.target === $("modalBackdrop")) closeModal(); });
+    msgEl.style.display = 'block';
+    msgEl.style.color = '#1565C0';
+    msgEl.innerText = 'جاري تفعيل الجهاز أونلاين...';
 
-    // Firestore collection refs
-    const userCol = (colName) => collection(db, "users", state.uid, colName);
-    const userDoc = (colName, id) => doc(db, "users", state.uid, colName, id);
-
-    // Safe navigation tabs
-    const tabTitles = {
-      dashboard: "لوحة الملخص",
-      pos: "الكاشير السريع",
-      products: "المواد والمخزن",
-      customers: "الزبائن والديون",
-      installments: "الأقساط",
-      orders: "الفواتير والتقارير",
-      templates: "قوالب الطباعة",
-      settings: "الإعدادات"
-    };
-    document.querySelectorAll(".nav-btn[data-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const tab = btn.dataset.tab;
-        document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => b.classList.toggle("active", b === btn));
-        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${tab}`));
-        $("pageTitle").textContent = tabTitles[tab] || "نقطة بيع";
-        $("sidebar").classList.remove("open");
+    try {
+      // 1) Immediate compatibility with live Google Apps Script (add_code on DEV<slot>-<deviceId>)
+      const addParams = new URLSearchParams({
+        action: 'add_code',
+        code: devKey,
+        plan: payload,
+        status: 'جديد',
+        deviceId: deviceId,
+        deviceName: customerName
       });
-    });
-    $("mobileMenuBtn").addEventListener("click", () => $("sidebar").classList.toggle("open"));
+      await fetch(`${syncUrl}?${addParams.toString()}`, { method: 'GET', mode: 'no-cors' });
 
-    // Auth Actions
-    $("googleLoginBtn").addEventListener("click", async () => {
-      $("authError").style.display = "none";
-      try {
-        await signInWithPopup(auth, provider);
-      } catch (err) {
-        const box = $("authError");
-        box.textContent = err.code === "auth/unauthorized-domain"
-          ? "يجب إضافة نطاق هذا الموقع إلى Authorized Domains في إعدادات Firebase Authentication."
-          : `فشل تسجيل الدخول: ${err.message}`;
-        box.style.display = "block";
-      }
-    });
-    $("logoutBtn").addEventListener("click", async () => {
-      detachListeners();
-      await signOut(auth);
-    });
+      // 2) Upsert ADMIN-<deviceId> if the updated Apps Script backend is deployed
+      const adminParams = new URLSearchParams({
+        action: 'activate_device',
+        deviceId: deviceId,
+        plan: plan,
+        expiry: String(expiryMs),
+        deviceName: customerName
+      });
+      await fetch(`${syncUrl}?${adminParams.toString()}`, { method: 'GET', mode: 'no-cors' });
 
-    function detachListeners() {
-      state.unsubs.forEach((fn) => { try { fn(); } catch (_) {} });
-      state.unsubs = [];
-    }
-
-    function attachListeners(uid) {
-      detachListeners();
-      setSyncStatus("warn", "جاري المزامنة...");
-      const onErr = (err) => {
-        console.error("Firestore sync error:", err);
-        setSyncStatus("err", "خطأ في الاتصال");
-        showToast(err.message || "خطأ في المزامنة", true);
+      const record = {
+        id: nowMs + '' + Math.random().toString(36).slice(2, 6),
+        deviceId,
+        customerName,
+        plan,
+        slot,
+        expiryLabel,
+        activatedAt: new Date(nowMs).toLocaleDateString('ar-IQ') + ' ' + new Date(nowMs).toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' })
       };
+      directDevices.unshift(record);
+      localStorage.setItem(DIRECT_DEVICES_KEY, JSON.stringify(directDevices));
+      renderDirectDevices();
 
-      const markLive = () => setSyncStatus("ok", "متصل — مزامنة فورية");
-
-      state.unsubs.push(onSnapshot(userCol("products"), (snap) => {
-        state.products = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.name || "").localeCompare(b.name || "", "ar"));
-        renderAll();
-        if (!snap.metadata.fromCache) markLive();
-      }, onErr));
-
-      state.unsubs.push(onSnapshot(userCol("customers"), (snap) => {
-        state.customers = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.name || "").localeCompare(b.name || "", "ar"));
-        renderAll();
-        if (!snap.metadata.fromCache) markLive();
-      }, onErr));
-
-      state.unsubs.push(onSnapshot(userCol("debt_transactions"), (snap) => {
-        state.debts = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-        renderAll();
-        if (!snap.metadata.fromCache) markLive();
-      }, onErr));
-
-      state.unsubs.push(onSnapshot(userCol("orders"), (snap) => {
-        state.orders = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-        renderAll();
-        if (!snap.metadata.fromCache) markLive();
-      }, onErr));
-
-      state.unsubs.push(onSnapshot(userCol("installments"), (snap) => {
-        state.installments = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.nextDueDate || 0) - (b.nextDueDate || 0));
-        renderAll();
-        if (!snap.metadata.fromCache) markLive();
-      }, onErr));
-
-      state.unsubs.push(onSnapshot(doc(db, "users", uid, "meta", "settings"), (snap) => {
-        state.settingsExists = snap.exists();
-        if (snap.exists()) {
-          state.settings = { ...state.settings, ...snap.data() };
-          if (!Array.isArray(state.settings.categories) || state.settings.categories.length === 0) {
-            state.settings.categories = ["الكل", "عام"];
-          }
-          if (!state.settings.categories.includes("الكل")) {
-            state.settings.categories.unshift("الكل");
-          }
-        }
-        renderSettings();
-        renderAll();
-        if (!snap.metadata.fromCache) markLive();
-      }, onErr));
+      msgEl.style.color = '#2E7D32';
+      msgEl.innerText = `✅ تم إرسال تفعيل ${getPlanLabel(plan)} للجهاز ${deviceId} (صالح: ${expiryLabel}). اطلب من الزبون الضغط على «تحديث حالة التفعيل أونلاين» أو إعادة فتح التطبيق!`;
+      showToast('تم تفعيل الجهاز أونلاين بنجاح!');
+    } catch (e) {
+      console.error(e);
+      msgEl.style.color = '#C62828';
+      msgEl.innerText = 'تعذر الاتصال بسيرفر التفعيل. تأكد من الإنترنت ورابط Google Apps Script.';
     }
+  }
 
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        state.uid = user.uid;
-        $("userEmailLabel").textContent = user.email || user.displayName || user.uid;
-        $("authScreen").style.display = "none";
-        $("appShell").classList.add("active");
-        loadPrintTemplates(user.uid);
-        renderTemplatesManager();
-        attachListeners(user.uid);
-      } else {
-        detachListeners();
-        state.uid = null;
-        $("appShell").classList.remove("active");
-        $("authScreen").style.display = "flex";
-      }
+  function renderDirectDevices() {
+    const tbody = document.getElementById('directDevicesBody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    if (directDevices.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:16px;">لا توجد أجهزة مفعلة مباشرة بعد.</td></tr>';
+      return;
+    }
+    directDevices.forEach((d, idx) => {
+      const tr = document.createElement('tr');
+      const td1 = document.createElement('td'); td1.textContent = String(idx + 1);
+      const td2 = document.createElement('td');
+      const badge = document.createElement('span'); badge.className = 'code-badge'; badge.textContent = d.deviceId;
+      td2.appendChild(badge);
+      const td3 = document.createElement('td'); td3.textContent = d.customerName || 'عميل';
+      const td4 = document.createElement('td'); td4.textContent = getPlanLabel(d.plan);
+      const td5 = document.createElement('td'); td5.textContent = d.expiryLabel || '';
+      const td6 = document.createElement('td');
+      const wrap = document.createElement('div'); wrap.className = 'action-icons';
+      const copyBtn = document.createElement('button'); copyBtn.className = 'icon-btn btn-outline'; copyBtn.textContent = '📋 نسخ';
+      copyBtn.onclick = () => copyCode(d.deviceId);
+      const waBtn = document.createElement('button'); waBtn.className = 'icon-btn btn-success'; waBtn.textContent = '💬 إبلاغ';
+      waBtn.onclick = () => {
+        const msg = `مرحباً ${d.customerName}! ✨\nتم تفعيل حسابك في *تطبيق نقطة بيع* أونلاين.\n\n📱 كود الحساب: ${d.deviceId}\n📌 نوع الاشتراك: *${getPlanLabel(d.plan)}*\n⏳ الصلاحية: ${d.expiryLabel}\n\nافتح التطبيق واضغط «تحديث حالة التفعيل أونلاين» في شاشة الحساب أو أعد فتح التطبيق.`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+      };
+      wrap.appendChild(copyBtn); wrap.appendChild(waBtn);
+      td6.appendChild(wrap);
+      tr.append(td1, td2, td3, td4, td5, td6);
+      tbody.appendChild(tr);
     });
+  }
 
-    // Helper calculations
-    function customerBalance(customerId) {
-      return state.debts
-        .filter((d) => d.customerId === customerId)
-        .reduce((acc, tx) => acc + (tx.type === "PAYMENT" ? -Number(tx.amount || 0) : Number(tx.amount || 0)), 0);
+  function getRandomString(length) {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let result = '';
+    for (let i = 0; i < length; i++) {
+      result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return result;
+  }
+
+  function getPlanLabel(plan) {
+    switch (plan) {
+      case 'ONE_DAY': return 'اشتراك يومي (1 يوم)';
+      case 'ONE_WEEK': return 'اشتراك أسبوعي (7 أيام)';
+      case 'ONE_MONTH': return 'اشتراك شهري (1 شهر)';
+      case 'SIX_MONTHS': return 'اشتراك 6 أشهر';
+      case 'ONE_YEAR': return 'اشتراك سنوي (1 سنة)';
+      case 'LIFETIME': return 'تفعيل دائم (مدى الحياة)';
+      default: return plan;
+    }
+  }
+
+  function getPlanCodePrefix(plan) {
+    switch (plan) {
+      case 'ONE_DAY': return 'D';
+      case 'ONE_WEEK': return 'W';
+      case 'ONE_MONTH': return 'M';
+      case 'SIX_MONTHS': return '6M';
+      case 'ONE_YEAR': return 'Y';
+      case 'LIFETIME': return 'PRO';
+      default: return 'SUB';
+    }
+  }
+
+  function generateCodes() {
+    const plan = document.getElementById('planType').value;
+    const count = parseInt(document.getElementById('codeCount').value, 10) || 1;
+    const customPrefix = document.getElementById('codePrefix').value.trim() || 'POS';
+    const planTag = getPlanCodePrefix(plan);
+    const newLicenses = [];
+
+    for (let i = 0; i < count; i++) {
+      const part1 = getRandomString(4);
+      const part2 = getRandomString(4);
+      const code = `${customPrefix}-${planTag}-${part1}-${part2}`.toUpperCase();
+
+      const item = {
+        id: Date.now() + '' + Math.random().toString(36).substr(2, 4),
+        code: code,
+        plan: plan,
+        status: 'جديد',
+        createdAt: new Date().toLocaleDateString('ar-IQ') + ' ' + new Date().toLocaleTimeString('ar-IQ', {hour: '2-digit', minute:'2-digit'}),
+        usedDevice: ''
+      };
+      licenses.unshift(item);
+      newLicenses.push(item);
     }
 
-    function allCategories() {
-      const fromSettings = Array.isArray(state.settings.categories) ? state.settings.categories : ["الكل"];
-      const fromProducts = state.products.map((p) => p.category).filter((c) => c && c !== "الكل");
-      return Array.from(new Set(["الكل", ...fromSettings, ...fromProducts]));
+    saveLicenses();
+    renderTable();
+    showToast(`تم توليد ${count} كود بنجاح!`);
+
+    // Sync to Cloud if URL configured
+    const syncUrl = document.getElementById('sheetApiUrl').value.trim();
+    if (syncUrl && newLicenses.length > 0) {
+      syncToCloud(syncUrl, newLicenses);
     }
+  }
 
-    // ---- Renderers ----
-    function renderAll() {
-      $("sidebarStoreName").textContent = state.settings.storeName || "نقطة بيع";
-      renderDashboard();
-      renderPos();
-      renderProducts();
-      renderCustomers();
-      renderInstallments();
-      renderOrders();
-    }
-
-    function renderDashboard() {
-      const totalSales = state.orders.reduce((s, o) => s + Number(o.total || 0), 0);
-      const cashOrders = state.orders.filter((o) => o.paymentType !== "CREDIT").reduce((s, o) => s + Number(o.total || 0), 0);
-      const paymentsSum = state.debts.filter((d) => d.type === "PAYMENT").reduce((s, d) => s + Number(d.amount || 0), 0);
-      const debtsSum = state.debts.filter((d) => d.type !== "PAYMENT").reduce((s, d) => s + Number(d.amount || 0), 0);
-      const netDebt = debtsSum - paymentsSum;
-      const instRemaining = state.installments.reduce((s, i) => s + Math.max(0, Number(i.totalAmount || 0) - Number(i.paidAmount || 0)), 0);
-
-      $("kpiSales").textContent = fmtMoney(totalSales);
-      $("kpiCash").textContent = fmtMoney(500 + cashOrders + paymentsSum);
-      $("kpiDebts").textContent = fmtMoney(netDebt);
-      $("kpiInstallments").textContent = fmtMoney(instRemaining);
-      $("kpiCounts").textContent = `${state.products.length} / ${state.customers.length}`;
-
-      const recBody = $("recentOrdersBody");
-      recBody.innerHTML = "";
-      const rec = state.orders.slice(0, 6);
-      if (!rec.length) recBody.appendChild(el("tr", {}, [el("td", { colspan: "4", class: "empty", text: "لا توجد فواتير بعد" })]));
-      rec.forEach((o) => {
-        recBody.appendChild(el("tr", {}, [
-          el("td", { text: o.customerName || "زبون نقدي" }),
-          el("td", {}, [el("span", { class: o.paymentType === "CREDIT" ? "pill warn" : "pill ok", text: o.paymentType === "CREDIT" ? "آجل" : "نقدي" })]),
-          el("td", { text: fmtMoney(o.total) }),
-          el("td", { text: fmtDate(o.timestamp) })
-        ]));
-      });
-
-      const lowBody = $("lowStockBody");
-      lowBody.innerHTML = "";
-      const low = state.products.filter((p) => Number(p.stockQuantity || 0) <= Number(p.minStockLevel || 0));
-      if (!low.length) lowBody.appendChild(el("tr", {}, [el("td", { colspan: "3", class: "empty", text: "جميع المواد بمخزون جيد" })]));
-      low.slice(0, 8).forEach((p) => {
-        lowBody.appendChild(el("tr", {}, [
-          el("td", { text: p.name }),
-          el("td", {}, [el("span", { class: "pill low", text: String(p.stockQuantity || 0) })]),
-          el("td", { text: String(p.minStockLevel || 0) })
-        ]));
-      });
-    }
-
-    function syncCategorySelect(selectEl) {
-      const current = selectEl.value || "الكل";
-      const cats = allCategories();
-      selectEl.innerHTML = "";
-      cats.forEach((c) => selectEl.appendChild(el("option", { value: c, text: c })));
-      selectEl.value = cats.includes(current) ? current : "الكل";
-    }
-
-    function renderPos() {
-      syncCategorySelect($("posCategoryFilter"));
-      const q = ($("posSearch").value || "").trim().toLowerCase();
-      const cat = $("posCategoryFilter").value || "الكل";
-      const filtered = state.products.filter((p) =>
-        (cat === "الكل" || p.category === cat) &&
-        (!q || (p.name || "").toLowerCase().includes(q) || (p.barcode || "").toLowerCase().includes(q))
-      );
-
-      const grid = $("posProductGrid");
-      grid.innerHTML = "";
-      if (!filtered.length) grid.appendChild(el("div", { class: "empty", text: "لا توجد مواد مطابقة" }));
-      filtered.forEach((p) => {
-        grid.appendChild(el("div", { class: "prod-tile", onClick: () => addToCart(p) }, [
-          el("div", { class: "p-name", text: p.name }),
-          el("div", { class: "p-price", text: fmtMoney(p.price) }),
-          el("div", { class: "p-stock", text: `المتوفر: ${p.stockQuantity ?? 0}` })
-        ]));
-      });
-
-      const custSel = $("posCustomerSelect");
-      const prevCust = custSel.value;
-      custSel.innerHTML = "";
-      custSel.appendChild(el("option", { value: "1", text: "زبون نقدي عام" }));
-      state.customers.forEach((c) => custSel.appendChild(el("option", { value: c.id, text: `${c.name}${c.phone ? " - " + c.phone : ""}` })));
-      if ([...custSel.options].some((o) => o.value === prevCust)) custSel.value = prevCust;
-
-      const cartEl = $("posCartList");
-      cartEl.innerHTML = "";
-      let total = 0;
-      if (!state.cart.length) {
-        cartEl.appendChild(el("div", { class: "empty", text: "اضغط على أي مادة لإضافتها للسلة" }));
-      } else {
-        state.cart.forEach((item) => {
-          total += Number(item.price) * item.quantity;
-          cartEl.appendChild(el("div", { class: "cart-row" }, [
-            el("div", {}, [
-              el("div", { style: "font-weight:700;font-size:13px;", text: item.name }),
-              el("small", { style: "color:#64748b;", text: fmtMoney(item.price) })
-            ]),
-            el("div", { style: "display:flex;align-items:center;gap:6px;" }, [
-              el("button", { class: "btn btn-outline btn-sm", type: "button", text: "-", onClick: () => updateCartQty(item.productId, item.quantity - 1) }),
-              el("span", { style: "min-width:24px;text-align:center;font-weight:700;", text: String(item.quantity) }),
-              el("button", { class: "btn btn-outline btn-sm", type: "button", text: "+", onClick: () => updateCartQty(item.productId, item.quantity + 1) })
-            ])
-          ]));
+  async function syncToCloud(url, items) {
+    try {
+      showToast('جاري مزامنة الأكواد مع السيرفر السحابي...');
+      for (const item of items) {
+        const params = new URLSearchParams({
+          action: 'add_code',
+          code: item.code,
+          plan: item.plan,
+          status: item.status
+        });
+        await fetch(`${url}?${params.toString()}`, {
+          method: 'GET',
+          mode: 'no-cors'
         });
       }
-      $("posCartTotal").textContent = fmtMoney(total);
+      showToast('تمت المزامنة السحابية بنجاح!');
+    } catch (e) {
+      console.error(e);
+      showToast('تعذر المزامنة السحابية، الأكواد محفوظة محلياً');
+    }
+  }
+
+  function saveLicenses() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(licenses));
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('codesTableBody');
+    const query = (document.getElementById('searchInput').value || '').toLowerCase();
+    tbody.innerHTML = '';
+
+    const filtered = licenses.filter(l => 
+      l.code.toLowerCase().includes(query) || 
+      getPlanLabel(l.plan).toLowerCase().includes(query)
+    );
+
+    document.getElementById('totalCodesCount').innerText = licenses.length;
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">لا توجد أكواد مطابقة. اضغط "توليد الأكواد الآن" للبدء.</td></tr>`;
+      return;
     }
 
-    function addToCart(p) {
-      const existing = state.cart.find((i) => i.productId === p.id);
-      if (existing) existing.quantity += 1;
-      else state.cart.push({
-        productId: p.id, name: p.name, barcode: p.barcode || "",
-        price: Number(p.price || 0), category: p.category || "عام", quantity: 1
-      });
-      renderPos();
-    }
-    function updateCartQty(productId, qty) {
-      if (qty <= 0) state.cart = state.cart.filter((i) => i.productId !== productId);
-      else state.cart = state.cart.map((i) => i.productId === productId ? { ...i, quantity: qty } : i);
-      renderPos();
-    }
-    $("clearCartBtn").addEventListener("click", () => { state.cart = []; renderPos(); });
-    $("posSearch").addEventListener("input", renderPos);
-    $("posCategoryFilter").addEventListener("change", renderPos);
-
-    async function completeOrder(paymentType) {
-      if (!state.cart.length) return showToast("السلة فارغة", true);
-      const custId = $("posCustomerSelect").value || "1";
-      const customer = state.customers.find((c) => c.id === custId);
-      if (paymentType === "CREDIT" && !customer) return showToast("يرجى اختيار زبون للبيع الآجل", true);
-      const custName = customer ? customer.name : "زبون نقدي عام";
-      const total = state.cart.reduce((s, i) => s + Number(i.price) * i.quantity, 0);
-      const orderId = genId();
-      try {
-        const createdOrder = {
-          id: orderId,
-          timestamp: Date.now(),
-          items: state.cart.map((i) => ({
-            productId: i.productId, name: i.name, barcode: i.barcode,
-            price: Number(i.price), category: i.category, quantity: Math.max(1, parseInt(i.quantity, 10))
-          })),
-          total,
-          customerName: custName,
-          customerId: custId,
-          paymentType
-        };
-        await setDoc(userDoc("orders", orderId), {
-          timestamp: createdOrder.timestamp,
-          items: createdOrder.items,
-          total: createdOrder.total,
-          customerName: createdOrder.customerName,
-          customerId: createdOrder.customerId,
-          paymentType: createdOrder.paymentType,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp()
-        });
-        if (paymentType === "CREDIT") {
-          const names = state.cart.map((i) => `${i.name} (x${i.quantity})`).join("، ");
-          await setDoc(userDoc("debt_transactions", genId()), {
-            customerId: custId,
-            amount: total,
-            type: "ADD_DEBT",
-            timestamp: Date.now(),
-            note: `فاتورة مشتريات: ${names}`.slice(0, 1000),
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp()
-          });
-        }
-        for (const item of state.cart) {
-          const prod = state.products.find((p) => p.id === item.productId);
-          if (prod) {
-            await updateDoc(userDoc("products", prod.id), {
-              stockQuantity: Math.trunc(Number(prod.stockQuantity || 0) - item.quantity),
-              updatedAt: serverTimestamp()
-            });
-          }
-        }
-        state.cart = [];
-        renderPos();
-        showToast(paymentType === "CREDIT" ? "تم تسجيل البيع الآجل وإضافته لدفتر الديون" : "تم إتمام البيع النقدي بنجاح");
-        openOrderReceiptPreview(createdOrder);
-      } catch (err) {
-        showToast(`فشل إتمام الفاتورة: ${err.message}`, true);
-      }
-    }
-    $("checkoutCashBtn").addEventListener("click", () => completeOrder("CASH"));
-    $("checkoutCreditBtn").addEventListener("click", () => completeOrder("CREDIT"));
-
-    // Products Tab
-    function renderProducts() {
-      syncCategorySelect($("prodCategoryFilter"));
-      const q = ($("prodSearch").value || "").trim().toLowerCase();
-      const cat = $("prodCategoryFilter").value || "الكل";
-      const list = state.products.filter((p) =>
-        (cat === "الكل" || p.category === cat) &&
-        (!q || (p.name || "").toLowerCase().includes(q) || (p.barcode || "").toLowerCase().includes(q))
-      );
-      const tbody = $("productsTableBody");
-      tbody.innerHTML = "";
-      if (!list.length) tbody.appendChild(el("tr", {}, [el("td", { colspan: "6", class: "empty", text: "لا توجد مواد" })]));
-      list.forEach((p) => {
-        const isLow = Number(p.stockQuantity || 0) <= Number(p.minStockLevel || 0);
-        tbody.appendChild(el("tr", {}, [
-          el("td", { text: p.name }),
-          el("td", { text: p.barcode || "-" }),
-          el("td", {}, [el("span", { class: "pill", text: p.category || "عام" })]),
-          el("td", { text: fmtMoney(p.price) }),
-          el("td", {}, [el("span", { class: isLow ? "pill low" : "pill ok", text: String(p.stockQuantity ?? 0) })]),
-          el("td", {}, [
-            el("div", { style: "display:flex;gap:6px;" }, [
-              el("button", { class: "btn btn-outline btn-sm", text: "+1", onClick: () => adjustStock(p, 1) }),
-              el("button", { class: "btn btn-outline btn-sm", text: "-1", onClick: () => adjustStock(p, -1) }),
-              el("button", { class: "btn btn-sm", text: "تعديل", onClick: () => openProductModal(p) }),
-              el("button", { class: "btn btn-danger btn-sm", text: "حذف", onClick: () => removeDoc("products", p.id, `حذف "${p.name}"؟`) })
-            ])
-          ])
-        ]));
-      });
-    }
-    $("prodSearch").addEventListener("input", renderProducts);
-    $("prodCategoryFilter").addEventListener("change", renderProducts);
-    $("openAddProductBtn").addEventListener("click", () => openProductModal(null));
-
-    async function adjustStock(p, delta) {
-      try {
-        await updateDoc(userDoc("products", p.id), {
-          stockQuantity: Math.trunc(Number(p.stockQuantity || 0) + delta),
-          updatedAt: serverTimestamp()
-        });
-      } catch (err) { showToast(err.message, true); }
-    }
-
-    function openProductModal(product) {
-      const isEdit = !!product;
-      const cats = allCategories().filter((c) => c !== "الكل");
-      if (!cats.length) cats.push("عام");
-      const nameIn = el("input", { value: product?.name || "", placeholder: "اسم المادة" });
-      const barIn = el("input", { value: product?.barcode || "", placeholder: "اتركه فارغاً للتوليد التلقائي" });
-      const priceIn = el("input", { type: "number", value: String(product?.price ?? ""), placeholder: "0" });
-      const stockIn = el("input", { type: "number", value: String(product?.stockQuantity ?? 0) });
-      const minIn = el("input", { type: "number", value: String(product?.minStockLevel ?? 5) });
-      const catSel = el("select", {}, cats.map((c) => el("option", { value: c, text: c })));
-      if (product?.category && cats.includes(product.category)) catSel.value = product.category;
-
-      const body = el("div", { class: "form-grid" }, [
-        el("div", {}, [el("label", { text: "اسم المادة *" }), nameIn]),
-        el("div", {}, [el("label", { text: "الباركود" }), barIn]),
-        el("div", {}, [el("label", { text: "سعر البيع" }), priceIn]),
-        el("div", {}, [el("label", { text: "التصنيف" }), catSel]),
-        el("div", {}, [el("label", { text: "الكمية المتوفرة" }), stockIn]),
-        el("div", {}, [el("label", { text: "الحد الأدنى للتنبيه" }), minIn])
-      ]);
-      const saveBtn = el("button", { class: "btn", text: isEdit ? "حفظ التعديل" : "إضافة المادة", onClick: async () => {
-        const name = nameIn.value.trim();
-        if (!name) return showToast("أدخل اسم المادة", true);
-        const payload = {
-          name: name.slice(0, 200),
-          barcode: (barIn.value.trim() || String(Math.floor(10000000 + Math.random() * 89999999))).slice(0, 100),
-          price: Math.max(0, Number(priceIn.value || 0)),
-          category: (catSel.value || "عام").slice(0, 120),
-          stockQuantity: Math.trunc(Number(stockIn.value || 0)),
-          minStockLevel: Math.max(0, Math.trunc(Number(minIn.value || 0))),
-          updatedAt: serverTimestamp()
-        };
-        try {
-          if (isEdit) {
-            await updateDoc(userDoc("products", product.id), payload);
-            showToast("تم تحديث المادة");
-          } else {
-            await setDoc(userDoc("products", genId()), { ...payload, createdAt: serverTimestamp() });
-            showToast("تمت إضافة المادة");
-          }
-          closeModal();
-        } catch (err) { showToast(err.message, true); }
-      }});
-      openModal(isEdit ? "تعديل مادة" : "إضافة مادة جديدة", body, [
-        el("button", { class: "btn btn-outline", text: "إلغاء", onClick: closeModal }), saveBtn
-      ]);
-    }
-
-    // Customers & Debts Tab
-    function renderCustomers() {
-      const q = ($("custSearch").value || "").trim().toLowerCase();
-      const list = state.customers.filter((c) => !q || (c.name || "").toLowerCase().includes(q) || (c.phone || "").includes(q));
-      const tbody = $("customersTableBody");
-      tbody.innerHTML = "";
-      if (!list.length) tbody.appendChild(el("tr", {}, [el("td", { colspan: "4", class: "empty", text: "لا يوجد زبائن" })]));
-      list.forEach((c) => {
-        const bal = customerBalance(c.id);
-        tbody.appendChild(el("tr", {}, [
-          el("td", { text: c.name }),
-          el("td", { text: c.phone || "-" }),
-          el("td", {}, [el("span", { class: bal > 0 ? "pill low" : "pill ok", text: fmtMoney(bal) })]),
-          el("td", {}, [
-            el("div", { style: "display:flex;gap:6px;flex-wrap:wrap;" }, [
-              el("button", { class: "btn btn-warning btn-sm", text: "+ دين", onClick: () => openDebtTxModal(c, "ADD_DEBT") }),
-              el("button", { class: "btn btn-success btn-sm", text: "تسديد", onClick: () => openDebtTxModal(c, "PAYMENT") }),
-              el("button", { class: "btn btn-outline btn-sm", text: "السجل", onClick: () => openDebtHistoryModal(c) }),
-              el("button", { class: "btn btn-sm", text: "🖨️ كشف حساب", onClick: () => openAccountStatementPreview(c) }),
-              el("button", { class: "btn btn-danger btn-sm", text: "حذف", onClick: () => removeDoc("customers", c.id, `حذف الزبون "${c.name}"؟`) })
-            ])
-          ])
-        ]));
-      });
-    }
-    $("custSearch").addEventListener("input", renderCustomers);
-    $("openAddCustomerBtn").addEventListener("click", () => {
-      const nameIn = el("input", { placeholder: "اسم الزبون" });
-      const phoneIn = el("input", { placeholder: "رقم الهاتف" });
-      const debtIn = el("input", { type: "number", placeholder: "دين افتتاحي (اختياري)" });
-      const body = el("div", { class: "form-grid" }, [
-        el("div", {}, [el("label", { text: "الاسم *" }), nameIn]),
-        el("div", {}, [el("label", { text: "الهاتف" }), phoneIn]),
-        el("div", {}, [el("label", { text: "دين ابتدائي" }), debtIn])
-      ]);
-      openModal("إضافة زبون جديد", body, [
-        el("button", { class: "btn btn-outline", text: "إلغاء", onClick: closeModal }),
-        el("button", { class: "btn", text: "حفظ", onClick: async () => {
-          const name = nameIn.value.trim();
-          if (!name) return showToast("أدخل اسم الزبون", true);
-          const id = genId();
-          const phone = phoneIn.value.trim().slice(0, 40);
-          try {
-            await setDoc(userDoc("customers", id), {
-              name: name.slice(0, 200),
-              phone,
-              createdAt: serverTimestamp(),
-              updatedAt: serverTimestamp()
-            });
-            const initDebt = Number(debtIn.value || 0);
-            let createdTx = null;
-            if (initDebt > 0) {
-              const txId = genId();
-              createdTx = {
-                id: txId, customerId: id, amount: initDebt, type: "ADD_DEBT",
-                timestamp: Date.now(), note: "رصيد افتتاحي"
-              };
-              await setDoc(userDoc("debt_transactions", txId), {
-                customerId: id, amount: initDebt, type: "ADD_DEBT",
-                timestamp: createdTx.timestamp, note: createdTx.note,
-                createdAt: serverTimestamp(), updatedAt: serverTimestamp()
-              });
-            }
-            closeModal();
-            showToast("تمت إضافة الزبون");
-            if (createdTx) {
-              openDebtReceiptPreview({ id, name: name.slice(0, 200), phone }, createdTx, 0, initDebt);
-            }
-          } catch (err) { showToast(err.message, true); }
-        }})
-      ]);
+    filtered.forEach((item, index) => {
+      const tr = document.createElement('tr');
+      const isUsed = item.status === 'مستخدم';
+      tr.innerHTML = `
+        <td>${index + 1}</td>
+        <td><span class="code-badge">${item.code}</span></td>
+        <td>${getPlanLabel(item.plan)}</td>
+        <td>
+          <span class="status-badge ${isUsed ? 'status-used' : 'status-new'}" style="cursor: pointer;" onclick="toggleStatus('${item.id}')" title="انقر لتغيير الحالة يدويًا">
+            ${item.status}
+          </span>
+        </td>
+        <td>${item.createdAt}</td>
+        <td>
+          <div class="action-icons">
+            <button class="icon-btn btn-outline" onclick="copyCode('${item.code}')" title="نسخ الكود">📋 نسخ</button>
+            <button class="icon-btn btn-success" onclick="sendViaWhatsApp('${item.code}', '${item.plan}')" title="إرسال عبر واتساب">💬 واتساب</button>
+            <button class="icon-btn btn-danger" onclick="deleteCode('${item.id}')" title="حذف">🗑️</button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
     });
+  }
 
-    function openDebtTxModal(customer, type) {
-      const prevBalance = customerBalance(customer.id);
-      const amountIn = el("input", { type: "number", placeholder: "المبلغ" });
-      const noteIn = el("input", { placeholder: type === "PAYMENT" ? "تسديد دفعة" : "البيان / الملاحظة" });
-      const printCheck = el("input", { type: "checkbox", checked: "checked", style: "width:auto;" });
-      const balHint = el("div", {
-        style: "grid-column:1/-1;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px;font-size:12.5px;display:flex;justify-content:space-between;",
-      }, [
-        el("span", { text: "الرصيد الحالي قبل الحركة:" }),
-        el("strong", { style: prevBalance > 0 ? "color:#b91c1c;" : "color:#15803d;", text: fmtMoney(prevBalance) })
-      ]);
-      const printRow = el("label", {
-        style: "grid-column:1/-1;display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:4px;font-weight:700;color:#0f4c81;"
-      }, [printCheck, "فتح معاينة طباعة الوصل الرسمي مباشرة بعد الحفظ"]);
-      const body = el("div", { class: "form-grid" }, [
-        balHint,
-        el("div", {}, [el("label", { text: "المبلغ *" }), amountIn]),
-        el("div", {}, [el("label", { text: "ملاحظة" }), noteIn]),
-        printRow
-      ]);
-      openModal(type === "PAYMENT" ? `تسديد من ${customer.name}` : `إضافة دين على ${customer.name}`, body, [
-        el("button", { class: "btn btn-outline", text: "إلغاء", onClick: closeModal }),
-        el("button", { class: type === "PAYMENT" ? "btn btn-success" : "btn btn-warning", text: "حفظ الحركة", onClick: async () => {
-          const amount = Number(amountIn.value || 0);
-          if (!(amount > 0)) return showToast("أدخل مبلغاً أكبر من صفر", true);
-          const txId = genId();
-          const note = noteIn.value.trim().slice(0, 1000) || (type === "PAYMENT" ? "تسديد دفعة" : "إضافة دين");
-          const timestamp = Date.now();
-          const newBalance = type === "PAYMENT" ? prevBalance - amount : prevBalance + amount;
-          try {
-            await setDoc(userDoc("debt_transactions", txId), {
-              customerId: customer.id, amount, type,
-              timestamp, note,
-              createdAt: serverTimestamp(), updatedAt: serverTimestamp()
-            });
-            closeModal();
-            showToast("تم تسجيل الحركة ومزامنتها");
-            if (printCheck.checked) {
-              openDebtReceiptPreview(customer, { id: txId, customerId: customer.id, amount, type, timestamp, note }, prevBalance, newBalance);
-            }
-          } catch (err) { showToast(err.message, true); }
-        }})
-      ]);
-    }
-
-    function openDebtHistoryModal(customer) {
-      const txsAsc = [...state.debts.filter((d) => d.customerId === customer.id)]
-        .sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0));
-      let running = 0;
-      const balanceAfterMap = new Map();
-      txsAsc.forEach((tx) => {
-        const before = running;
-        running += tx.type === "PAYMENT" ? -Number(tx.amount || 0) : Number(tx.amount || 0);
-        balanceAfterMap.set(tx.id, { before, after: running });
-      });
-      const txsDesc = [...txsAsc].reverse();
-
-      const wrap = el("div", { class: "table-wrap" });
-      const tbl = el("table", {}, [
-        el("thead", {}, [el("tr", {}, [el("th", { text: "النوع" }), el("th", { text: "المبلغ" }), el("th", { text: "ملاحظة" }), el("th", { text: "التاريخ" }), el("th", { text: "إجراءات" })])]),
-        el("tbody", {}, txsDesc.length ? txsDesc.map((tx) => {
-          const snap = balanceAfterMap.get(tx.id) || { before: 0, after: 0 };
-          return el("tr", {}, [
-            el("td", {}, [el("span", { class: tx.type === "PAYMENT" ? "pill ok" : "pill low", text: tx.type === "PAYMENT" ? "تسديد" : "دين" })]),
-            el("td", { text: fmtMoney(tx.amount) }),
-            el("td", { text: tx.note || "-" }),
-            el("td", { text: fmtDate(tx.timestamp) }),
-            el("td", {}, [
-              el("div", { style: "display:flex;gap:6px;" }, [
-                el("button", { class: "btn btn-outline btn-sm", text: "🖨️ وصل", onClick: () => {
-                  closeModal();
-                  openDebtReceiptPreview(customer, tx, snap.before, snap.after);
-                }}),
-                el("button", { class: "btn btn-danger btn-sm", text: "حذف", onClick: async () => {
-                  await removeDoc("debt_transactions", tx.id, "حذف هذه الحركة؟");
-                  closeModal();
-                }})
-              ])
-            ])
-          ]);
-        }) : [el("tr", {}, [el("td", { colspan: "5", class: "empty", text: "لا توجد حركات بعد" })])])
-      ]);
-      wrap.appendChild(tbl);
-      const bal = customerBalance(customer.id);
-      const actions = [
-        el("button", { class: "btn", text: "🖨️ طباعة كشف حساب", onClick: () => { closeModal(); openAccountStatementPreview(customer); } }),
-        el("button", { class: "btn btn-outline", text: "إغلاق", onClick: closeModal })
-      ];
-      if (customer.phone) {
-        const cleanPhone = customer.phone.replace(/[^\d]/g, "");
-        const msg = `مرحباً ${customer.name}، الرصيد الحالي في حسابكم هو: ${fmtMoney(bal)}.`;
-        actions.unshift(el("a", {
-          class: "btn btn-success",
-          href: `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(msg)}`,
-          target: "_blank", rel: "noopener", style: "text-decoration:none;", text: "📲 واتساب"
-        }));
-      }
-      openModal(`سجل ديون: ${customer.name} (${fmtMoney(bal)})`, wrap, actions);
-    }
-
-    // Installments Tab
-    function renderInstallments() {
-      const tbody = $("installmentsTableBody");
-      tbody.innerHTML = "";
-      if (!state.installments.length) tbody.appendChild(el("tr", {}, [el("td", { colspan: "7", class: "empty", text: "لا توجد عقود تقسيط" })]));
-      state.installments.forEach((inst) => {
-        const rem = Math.max(0, Number(inst.totalAmount || 0) - Number(inst.paidAmount || 0));
-        tbody.appendChild(el("tr", {}, [
-          el("td", { text: inst.customerName }),
-          el("td", { text: inst.itemDescription }),
-          el("td", { text: fmtMoney(inst.totalAmount) }),
-          el("td", { text: fmtMoney(inst.paidAmount) }),
-          el("td", {}, [el("span", { class: rem <= 0 ? "pill ok" : "pill warn", text: rem <= 0 ? "مكتمل" : fmtMoney(rem) })]),
-          el("td", { text: inst.nextDueDate ? new Date(Number(inst.nextDueDate)).toLocaleDateString("ar-IQ") : "-" }),
-          el("td", {}, [
-            el("div", { style: "display:flex;gap:6px;flex-wrap:wrap;" }, [
-              el("button", { class: "btn btn-success btn-sm", text: "دفع قسط", disabled: rem <= 0, onClick: () => openPayInstallmentModal(inst) }),
-              el("button", { class: "btn btn-outline btn-sm", text: "🖨️ كشف العقد", onClick: () => openInstallmentStatementPreview(inst) }),
-              el("button", { class: "btn btn-danger btn-sm", text: "حذف", onClick: () => removeDoc("installments", inst.id, `حذف عقد "${inst.customerName}"؟`) })
-            ])
-          ])
-        ]));
-      });
-    }
-
-    $("openAddInstallmentBtn").addEventListener("click", () => {
-      const nameIn = el("input", { placeholder: "اسم الزبون" });
-      const phoneIn = el("input", { placeholder: "الهاتف" });
-      const itemIn = el("input", { placeholder: "وصف السلعة" });
-      const totalIn = el("input", { type: "number", placeholder: "السعر الكلي" });
-      const downIn = el("input", { type: "number", value: "0" });
-      const monthsIn = el("input", { type: "number", value: "6" });
-      const body = el("div", { class: "form-grid" }, [
-        el("div", {}, [el("label", { text: "اسم الزبون *" }), nameIn]),
-        el("div", {}, [el("label", { text: "الهاتف" }), phoneIn]),
-        el("div", {}, [el("label", { text: "السلعة *" }), itemIn]),
-        el("div", {}, [el("label", { text: "السعر الكلي *" }), totalIn]),
-        el("div", {}, [el("label", { text: "الدفعة المقدمة" }), downIn]),
-        el("div", {}, [el("label", { text: "عدد الأشهر" }), monthsIn])
-      ]);
-      openModal("عقد تقسيط جديد", body, [
-        el("button", { class: "btn btn-outline", text: "إلغاء", onClick: closeModal }),
-        el("button", { class: "btn", text: "إنشاء العقد", onClick: async () => {
-          const customerName = nameIn.value.trim();
-          const itemDescription = itemIn.value.trim();
-          const totalAmount = Math.max(0, Number(totalIn.value || 0));
-          const downPayment = Math.max(0, Number(downIn.value || 0));
-          const installmentMonths = Math.max(1, Math.min(600, parseInt(monthsIn.value || "1", 10)));
-          if (!customerName || !itemDescription) return showToast("أدخل اسم الزبون ووصف السلعة", true);
-          const now = Date.now();
-          const monthlyInstallment = (totalAmount - downPayment) / installmentMonths;
-          const payments = downPayment > 0 ? [{ paymentId: genId(), amount: downPayment, date: now, note: "الدفعة المقدمة" }] : [];
-          try {
-            await setDoc(userDoc("installments", genId()), {
-              customerName: customerName.slice(0, 200),
-              customerPhone: phoneIn.value.trim().slice(0, 40),
-              itemDescription: itemDescription.slice(0, 300),
-              totalAmount, downPayment, installmentMonths,
-              monthlyInstallment: Math.max(0, monthlyInstallment),
-              paidAmount: downPayment,
-              startDate: now,
-              nextDueDate: now + 30 * 86400000,
-              guarantorName: "", guarantorPhone: "", notes: "",
-              payments,
-              createdAt: serverTimestamp(),
-              updatedAt: serverTimestamp()
-            });
-            closeModal();
-            showToast("تم إنشاء عقد التقسيط");
-          } catch (err) { showToast(err.message, true); }
-        }})
-      ]);
+  function copyCode(code) {
+    navigator.clipboard.writeText(code).then(() => {
+      showToast(`تم نسخ الكود: ${code}`);
+    }).catch(() => {
+      showToast(`تم النسخ: ${code}`);
     });
+  }
 
-    function openPayInstallmentModal(inst) {
-      const amountIn = el("input", { type: "number", value: String(Math.round(inst.monthlyInstallment || 0)) });
-      const noteIn = el("input", { value: "تسديد قسط" });
-      const body = el("div", { class: "form-grid" }, [
-        el("div", {}, [el("label", { text: "مبلغ الدفعة *" }), amountIn]),
-        el("div", {}, [el("label", { text: "ملاحظة" }), noteIn])
-      ]);
-      openModal(`تسديد قسط: ${inst.customerName}`, body, [
-        el("button", { class: "btn btn-outline", text: "إلغاء", onClick: closeModal }),
-        el("button", { class: "btn btn-success", text: "تسجيل الدفعة", onClick: async () => {
-          const amount = Number(amountIn.value || 0);
-          if (!(amount > 0)) return showToast("أدخل مبلغاً صحيحاً", true);
-          const now = Date.now();
-          const newPaid = Number(inst.paidAmount || 0) + amount;
-          const payments = [...(inst.payments || []), { paymentId: genId(), amount, date: now, note: noteIn.value.trim().slice(0, 500) }];
-          const nextDue = newPaid < Number(inst.totalAmount || 0)
-            ? (Number(inst.nextDueDate || now) < now ? now + 30 * 86400000 : Number(inst.nextDueDate) + 30 * 86400000)
-            : Number(inst.nextDueDate || now);
-          try {
-            await updateDoc(userDoc("installments", inst.id), {
-              paidAmount: newPaid, nextDueDate: nextDue, payments, updatedAt: serverTimestamp()
-            });
-            closeModal();
-            showToast("تم تسجيل دفعة القسط");
-            openInstallmentReceiptPreview(
-              { ...inst, paidAmount: newPaid, nextDueDate: nextDue, payments },
-              { amount, date: now, note: noteIn.value.trim().slice(0, 500) || "تسديد قسط" }
-            );
-          } catch (err) { showToast(err.message, true); }
-        }})
-      ]);
+  function sendViaWhatsApp(code, plan) {
+    const planName = getPlanLabel(plan);
+    const msg = `مرحباً بك! ✨\nتم تفعيل اشتراكك في *تطبيق نقطة بيع*.\n\n🔑 كود التفعيل الخاص بك هو:\n\`${code}\`\n\n📌 نوع الاشتراك: *${planName}*\n\nيرجى فتح التطبيق والانتقال إلى شاشة الاشتراك، ثم إدخال الكود للتفعيل الفوري.\nشكراً لتعاملكم معنا! 🌹`;
+    const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    window.open(url, '_blank');
+  }
+
+  function toggleStatus(id) {
+    const item = licenses.find(l => l.id === id);
+    if (item) {
+      item.status = item.status === 'جديد' ? 'مستخدم' : 'جديد';
+      saveLicenses();
+      renderTable();
+      showToast(`تم تغيير حالة الكود إلى: ${item.status}`);
     }
+  }
 
-    // Orders Tab
-    function renderOrders() {
-      const filter = $("orderTypeFilter").value;
-      const list = state.orders.filter((o) => filter === "ALL" || o.paymentType === filter);
-      const tbody = $("ordersTableBody");
-      tbody.innerHTML = "";
-      if (!list.length) tbody.appendChild(el("tr", {}, [el("td", { colspan: "6", class: "empty", text: "لا توجد فواتير" })]));
-      list.forEach((o) => {
-        const itemsText = Array.isArray(o.items) ? o.items.map((i) => `${i.name} ×${i.quantity}`).join("، ") : "-";
-        tbody.appendChild(el("tr", {}, [
-          el("td", { text: fmtDate(o.timestamp) }),
-          el("td", { text: o.customerName || "زبون نقدي" }),
-          el("td", {}, [el("span", { class: o.paymentType === "CREDIT" ? "pill warn" : "pill ok", text: o.paymentType === "CREDIT" ? "آجل" : "نقدي" })]),
-          el("td", { style: "max-width:260px;overflow:hidden;text-overflow:ellipsis;", text: itemsText }),
-          el("td", { text: fmtMoney(o.total) }),
-          el("td", {}, [
-            el("div", { style: "display:flex;gap:6px;flex-wrap:wrap;" }, [
-              el("button", { class: "btn btn-sm", text: "🖨️ وصل", onClick: () => openOrderReceiptPreview(o) }),
-              el("button", { class: "btn btn-outline btn-sm", text: "تعديل الإجمالي", onClick: () => openEditOrderModal(o) }),
-              el("button", { class: "btn btn-danger btn-sm", text: "حذف", onClick: () => removeDoc("orders", o.id, "حذف هذه الفاتورة؟") })
-            ])
-          ])
-        ]));
-      });
+  function deleteCode(id) {
+    if (confirm('هل أنت متأكد من حذف هذا الكود من القائمة؟')) {
+      licenses = licenses.filter(l => l.id !== id);
+      saveLicenses();
+      renderTable();
+      showToast('تم حذف الكود');
     }
-    $("orderTypeFilter").addEventListener("change", renderOrders);
+  }
 
-    function openEditOrderModal(o) {
-      const totalIn = el("input", { type: "number", value: String(o.total || 0) });
-      openModal("تعديل إجمالي الفاتورة", el("div", {}, [el("label", { text: "المبلغ الجديد" }), totalIn]), [
-        el("button", { class: "btn btn-outline", text: "إلغاء", onClick: closeModal }),
-        el("button", { class: "btn", text: "حفظ", onClick: async () => {
-          const val = Number(totalIn.value || 0);
-          if (val < 0) return;
-          try {
-            await updateDoc(userDoc("orders", o.id), { total: val, updatedAt: serverTimestamp() });
-            closeModal();
-            showToast("تم تحديث الفاتورة");
-          } catch (err) { showToast(err.message, true); }
-        }})
-      ]);
+  function clearAllCodes() {
+    if (licenses.length === 0) return;
+    if (confirm('تحذير: هل أنت متأكد من مسح جميع الأكواد المحفوظة؟')) {
+      licenses = [];
+      saveLicenses();
+      renderTable();
+      showToast('تم مسح جميع الأكواد');
     }
+  }
 
-    // Settings Tab
-    function renderSettings() {
-      $("setStoreName").value = state.settings.storeName || "";
-      $("setCurrency").value = state.settings.currencySymbol || "د.ع";
-      $("setHeader").value = state.settings.invoiceHeader || "";
-      $("setFooter").value = state.settings.invoiceFooter || "";
-      $("setWaPayment").value = state.settings.whatsappPaymentMessage || "";
-      $("setWaDebt").value = state.settings.whatsappDebtMessage || "";
-
-      const list = $("categoriesList");
-      list.innerHTML = "";
-      (state.settings.categories || ["الكل"]).forEach((cat) => {
-        const chip = el("span", { class: "chip" }, [
-          cat,
-          cat !== "الكل" ? el("button", { text: "×", onClick: () => {
-            state.settings.categories = state.settings.categories.filter((c) => c !== cat);
-            renderSettings();
-          }}) : null
-        ]);
-        list.appendChild(chip);
-      });
+  function exportToCSV() {
+    if (licenses.length === 0) {
+      alert('لا توجد أكواد لتصديرها');
+      return;
     }
-
-    $("addCategoryBtn").addEventListener("click", () => {
-      const val = $("newCategoryInput").value.trim();
-      if (!val) return;
-      if (!state.settings.categories.includes(val)) {
-        state.settings.categories.push(val);
-        renderSettings();
-      }
-      $("newCategoryInput").value = "";
+    let csv = 'الكود,نوع الاشتراك,الحالة,تاريخ الإنشاء\n';
+    licenses.forEach(l => {
+      csv += `"${l.code}","${getPlanLabel(l.plan)}","${l.status}","${l.createdAt}"\n`;
     });
+    const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `أكواد_تطبيق_نقطة_بيع_${new Date().toISOString().slice(0,10)}.csv`;
+    link.click();
+  }
+
+  function showToast(text) {
+    const toast = document.getElementById('toast');
+    toast.innerText = text;
+    toast.style.display = 'block';
+    setTimeout(() => {
+      toast.style.display = 'none';
+    }, 2500);
+  }
+</script>
 
-    $("saveSettingsBtn").addEventListener("click", async () => {
-      const payload = {
-        storeName: $("setStoreName").value.trim().slice(0, 200),
-        currencySymbol: ($("setCurrency").value.trim() || "د.ع").slice(0, 20),
-        invoiceHeader: $("setHeader").value.trim().slice(0, 500),
-        invoiceFooter: $("setFooter").value.trim().slice(0, 500),
-        whatsappPaymentMessage: $("setWaPayment").value.trim().slice(0, 1000),
-        whatsappDebtMessage: $("setWaDebt").value.trim().slice(0, 1000),
-        storeBusinessType: state.settings.storeBusinessType || "mobiles",
-        categories: Array.from(new Set(["الكل", ...(state.settings.categories || [])])).slice(0, 100),
-        stores: Array.isArray(state.settings.stores) ? state.settings.stores.slice(0, 50) : ["المخزن الرئيسي"],
-        updatedAt: serverTimestamp()
-      };
-      try {
-        const ref = doc(db, "users", state.uid, "meta", "settings");
-        if (state.settingsExists) await updateDoc(ref, payload);
-        else await setDoc(ref, { ...payload, createdAt: serverTimestamp() });
-        showToast("تم حفظ الإعدادات ومزامنتها فوراً مع الهاتف");
-      } catch (err) { showToast(err.message, true); }
-    });
-
-    async function removeDoc(colName, id, confirmMsg) {
-      if (!confirm(confirmMsg)) return;
-      try {
-        await deleteDoc(userDoc(colName, id));
-        showToast("تم الحذف ومزامنة التغيير");
-      } catch (err) { showToast(err.message, true); }
-    }
-
-    // =========================================================================
-    // Print Template Manager (4 Official Styles + Duplicate + Full Live Editor)
-    // =========================================================================
-    const TEMPLATE_STYLE_LABELS = {
-      classic: "رسمي كلاسيكي",
-      modern: "عصري ملون",
-      compact: "حراري / مدمج",
-      luxury: "ملكي فاخر بإطار"
-    };
-
-    const DEFAULT_PRINT_TEMPLATES = [
-      {
-        id: "tpl_classic",
-        name: "رسمي كلاسيكي",
-        style: "classic",
-        paperSize: "a4",
-        accentColor: "#0f4c81",
-        fontSize: "medium",
-        storeName: "",
-        subtitle: "للتجارة العامة والمبيعات",
-        phone: "",
-        address: "",
-        taxNumber: "",
-        logoUrl: "",
-        headerText: "",
-        footerText: "",
-        termsText: "يُعتبر هذا السند رسمياً بعد التوقيع والختم. يرجى الاحتفاظ بالوصل للمراجعة.",
-        sigRightLabel: "توقيع الزبون / المستلم",
-        sigLeftLabel: "توقيع المحاسب / الختم الرسمي",
-        showLogo: true,
-        showHeader: true,
-        showAddress: true,
-        showPhone: true,
-        showTaxNumber: true,
-        showAmountWords: true,
-        showBalanceBoxes: true,
-        showSignatures: true,
-        showStampCircle: true,
-        showTerms: true,
-        showBarcodeSerial: true,
-        showPrintDate: true,
-        showFooter: true
-      },
-      {
-        id: "tpl_modern",
-        name: "عصري ملون",
-        style: "modern",
-        paperSize: "a4",
-        accentColor: "#0f766e",
-        fontSize: "medium",
-        storeName: "",
-        subtitle: "قسم الحسابات والمبيعات",
-        phone: "",
-        address: "",
-        taxNumber: "",
-        logoUrl: "",
-        headerText: "",
-        footerText: "نسعد بخدمتكم دائماً — شكراً لثقتكم",
-        termsText: "هذا المستند صادر إلكترونياً من نظام المبيعات.",
-        sigRightLabel: "المستلم",
-        sigLeftLabel: "إدارة المتجر",
-        showLogo: true,
-        showHeader: true,
-        showAddress: true,
-        showPhone: true,
-        showTaxNumber: false,
-        showAmountWords: true,
-        showBalanceBoxes: true,
-        showSignatures: true,
-        showStampCircle: false,
-        showTerms: true,
-        showBarcodeSerial: true,
-        showPrintDate: true,
-        showFooter: true
-      },
-      {
-        id: "tpl_compact",
-        name: "إيصال حراري / مدمج",
-        style: "compact",
-        paperSize: "thermal",
-        accentColor: "#111827",
-        fontSize: "small",
-        storeName: "",
-        subtitle: "",
-        phone: "",
-        address: "",
-        taxNumber: "",
-        logoUrl: "",
-        headerText: "",
-        footerText: "",
-        termsText: "",
-        sigRightLabel: "المستلم",
-        sigLeftLabel: "البائع",
-        showLogo: false,
-        showHeader: true,
-        showAddress: true,
-        showPhone: true,
-        showTaxNumber: false,
-        showAmountWords: false,
-        showBalanceBoxes: true,
-        showSignatures: false,
-        showStampCircle: false,
-        showTerms: false,
-        showBarcodeSerial: true,
-        showPrintDate: true,
-        showFooter: true
-      },
-      {
-        id: "tpl_luxury",
-        name: "ملكي فاخر بإطار",
-        style: "luxury",
-        paperSize: "a4",
-        accentColor: "#7c2d12",
-        fontSize: "medium",
-        storeName: "",
-        subtitle: "سند مالي رسمي معتمد",
-        phone: "",
-        address: "",
-        taxNumber: "",
-        logoUrl: "",
-        headerText: "",
-        footerText: "نعتز بثقتكم الدائمة ونتشرف بخدمتكم",
-        termsText: "تم تحرير هذا المستند من نسختين، تُسلّم إحداهما للزبون وتُحفظ الأخرى في أرشيف المتجر.",
-        sigRightLabel: "مصادقة وتوقيع الزبون",
-        sigLeftLabel: "اعتماد الإدارة والختم",
-        showLogo: true,
-        showHeader: true,
-        showAddress: true,
-        showPhone: true,
-        showTaxNumber: true,
-        showAmountWords: true,
-        showBalanceBoxes: true,
-        showSignatures: true,
-        showStampCircle: true,
-        showTerms: true,
-        showBarcodeSerial: true,
-        showPrintDate: true,
-        showFooter: true
-      }
-    ];
-
-    let printTemplates = DEFAULT_PRINT_TEMPLATES.map((t) => ({ ...t }));
-    let defaultTemplateId = "tpl_classic";
-    let activePrintTemplateId = "tpl_classic";
-
-    function tplStorageKey(uid) {
-      return `pos_print_templates_v1_${uid || "local"}`;
-    }
-
-    function loadPrintTemplates(uid) {
-      try {
-        const raw = localStorage.getItem(tplStorageKey(uid));
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.templates) && parsed.templates.length > 0) {
-            printTemplates = parsed.templates.map((t) => ({ ...DEFAULT_PRINT_TEMPLATES[0], ...t }));
-            defaultTemplateId = printTemplates.some((t) => t.id === parsed.defaultId)
-              ? parsed.defaultId
-              : printTemplates[0].id;
-            activePrintTemplateId = defaultTemplateId;
-            syncPrintTemplateSelect();
-            return;
-          }
-        }
-      } catch (e) { console.warn("Template load fallback:", e); }
-      printTemplates = DEFAULT_PRINT_TEMPLATES.map((t) => ({ ...t }));
-      defaultTemplateId = printTemplates[0].id;
-      activePrintTemplateId = defaultTemplateId;
-      syncPrintTemplateSelect();
-    }
-
-    function savePrintTemplates() {
-      try {
-        localStorage.setItem(tplStorageKey(state.uid), JSON.stringify({
-          defaultId: defaultTemplateId,
-          templates: printTemplates
-        }));
-      } catch (err) {
-        showToast("تعذر حفظ القالب (قد يكون حجم الشعار كبيراً جداً)", true);
-      }
-      syncPrintTemplateSelect();
-      renderTemplatesManager();
-    }
-
-    function getActiveTemplate() {
-      return printTemplates.find((t) => t.id === activePrintTemplateId)
-        || printTemplates.find((t) => t.id === defaultTemplateId)
-        || printTemplates[0];
-    }
-
-    function sanitizeSafeImageUrl(url) {
-      const clean = String(url || "").trim();
-      if (/^https:\/\//i.test(clean)) return clean;
-      if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(clean)) return clean;
-      return "";
-    }
-
-    function applyTemplateStyle(sheet, tpl) {
-      const scale = tpl.fontSize === "small" ? 0.9 : tpl.fontSize === "large" ? 1.12 : 1;
-      sheet.classList.add(`tpl-${TEMPLATE_STYLE_LABELS[tpl.style] ? tpl.style : "classic"}`);
-      sheet.style.setProperty("--doc-accent", /^#[0-9a-fA-F]{6}$/.test(tpl.accentColor || "") ? tpl.accentColor : "#0f4c81");
-      sheet.style.setProperty("--doc-scale", String(scale));
-      return sheet;
-    }
-
-    function syncPrintTemplateSelect() {
-      const sel = $("printTemplateSelect");
-      if (!sel) return;
-      sel.innerHTML = "";
-      printTemplates.forEach((t) => {
-        const star = t.id === defaultTemplateId ? "★ " : "";
-        sel.appendChild(el("option", { value: t.id, text: `${star}${t.name}` }));
-      });
-      if (printTemplates.some((t) => t.id === activePrintTemplateId)) sel.value = activePrintTemplateId;
-    }
-
-    function duplicateTemplate(sourceTpl) {
-      const copy = {
-        ...sourceTpl,
-        id: `tpl_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        name: `نسخة من ${sourceTpl.name}`
-      };
-      printTemplates.push(copy);
-      savePrintTemplates();
-      showToast(`تم تكرار القالب: ${copy.name}`);
-      return copy;
-    }
-
-    function renderTemplatesManager() {
-      const grid = $("templatesGrid");
-      if (!grid) return;
-      grid.innerHTML = "";
-      printTemplates.forEach((tpl) => {
-        const isDef = tpl.id === defaultTemplateId;
-        const detailsSummary = [
-          TEMPLATE_STYLE_LABELS[tpl.style] || tpl.style,
-          tpl.paperSize === "thermal" ? "حراري 80mm" : "ورق A4",
-          tpl.showLogo && sanitizeSafeImageUrl(tpl.logoUrl) ? "مع شعار" : null,
-          tpl.showSignatures ? "توقيعات" : null,
-          tpl.showStampCircle ? "ختم" : null
-        ].filter(Boolean).join(" • ");
-
-        grid.appendChild(el("div", { class: `tpl-card ${isDef ? "is-default" : ""}` }, [
-          el("div", { class: "tpl-swatch", style: `background:${tpl.accentColor || "#0f4c81"};` }),
-          el("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:6px;" }, [
-            el("strong", { style: "font-size:15px;", text: tpl.name }),
-            isDef ? el("span", { class: "pill ok", text: "الافتراضي" }) : null
-          ]),
-          el("div", { class: "tpl-meta", text: detailsSummary }),
-          tpl.phone || tpl.address ? el("div", { class: "tpl-meta", text: [tpl.phone, tpl.address].filter(Boolean).join(" — ") }) : null,
-          el("div", { class: "tpl-actions" }, [
-            el("button", { class: "btn btn-sm", type: "button", text: "✏️ تعديل", onClick: () => openTemplateEditor(tpl) }),
-            el("button", { class: "btn btn-outline btn-sm", type: "button", text: "📄 تكرار", onClick: () => duplicateTemplate(tpl) }),
-            el("button", { class: "btn btn-outline btn-sm", type: "button", text: "👁️ معاينة", onClick: () => previewSampleWithTemplate(tpl) }),
-            !isDef ? el("button", { class: "btn btn-success btn-sm", type: "button", text: "★ افتراضي", onClick: () => {
-              defaultTemplateId = tpl.id;
-              activePrintTemplateId = tpl.id;
-              savePrintTemplates();
-              showToast(`تم تعيين "${tpl.name}" كقالب افتراضي`);
-            }}) : null,
-            printTemplates.length > 1 ? el("button", { class: "btn btn-danger btn-sm", type: "button", text: "حذف", onClick: () => {
-              if (!confirm(`حذف القالب "${tpl.name}"؟`)) return;
-              printTemplates = printTemplates.filter((t) => t.id !== tpl.id);
-              if (defaultTemplateId === tpl.id) defaultTemplateId = printTemplates[0].id;
-              if (activePrintTemplateId === tpl.id) activePrintTemplateId = defaultTemplateId;
-              savePrintTemplates();
-              showToast("تم حذف القالب");
-            }}) : null
-          ])
-        ]));
-      });
-    }
-
-    $("createTemplateBtn").addEventListener("click", () => {
-      const fresh = {
-        ...DEFAULT_PRINT_TEMPLATES[0],
-        id: `tpl_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        name: "قالب مخصص جديد"
-      };
-      openTemplateEditor(fresh, true);
-    });
-
-    $("exportTemplatesBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify({ defaultId: defaultTemplateId, templates: printTemplates }, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = el("a", { href: url, download: "pos_print_templates.json" });
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast("تم تصدير ملف القوالب بنجاح");
-    });
-
-    $("importTemplatesBtn").addEventListener("click", () => $("importTemplatesInput").click());
-    $("importTemplatesInput").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result));
-          if (!Array.isArray(parsed.templates) || !parsed.templates.length) throw new Error("ملف غير صالح");
-          printTemplates = parsed.templates.map((t) => ({
-            ...DEFAULT_PRINT_TEMPLATES[0],
-            ...t,
-            id: t.id || `tpl_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`
-          }));
-          defaultTemplateId = printTemplates.some((t) => t.id === parsed.defaultId) ? parsed.defaultId : printTemplates[0].id;
-          activePrintTemplateId = defaultTemplateId;
-          savePrintTemplates();
-          showToast(`تم استيراد ${printTemplates.length} قوالب بنجاح`);
-        } catch (err) { showToast("فشل استيراد القوالب: تأكد من صحة الملف", true); }
-        e.target.value = "";
-      };
-      reader.readAsText(file);
-    });
-
-    // Live Template Editor Modal
-    let editingDraft = null;
-    let editingIsNew = false;
-
-    function buildSampleReceiptNode(tpl) {
-      const sampleCustomer = { id: "DEMO01", name: "أحمد محمد علي", phone: "07701234567" };
-      const sampleTx = { id: "PAY88421", type: "PAYMENT", amount: 250000, timestamp: Date.now(), note: "دفعة من حساب المشتريات (معاينة نموذجية)" };
-      return buildDebtReceiptNode(sampleCustomer, sampleTx, 600000, 350000, tpl);
-    }
-
-    function previewSampleWithTemplate(tpl) {
-      activePrintTemplateId = tpl.id;
-      syncPrintTemplateSelect();
-      $("printPaperSize").value = tpl.paperSize || "a4";
-      openPrintModal({
-        title: `معاينة قالب: ${tpl.name}`,
-        renderer: (_, t) => buildSampleReceiptNode(t)
-      });
-    }
-
-    function refreshEditorPreview() {
-      if (!editingDraft) return;
-      const host = $("tplEditorPreviewHost");
-      host.innerHTML = "";
-      const node = buildSampleReceiptNode(editingDraft);
-      node.classList.add(editingDraft.paperSize === "thermal" ? "paper-thermal" : "paper-a4");
-      host.appendChild(node);
-    }
-
-    function openTemplateEditor(tpl, isNew = false) {
-      editingDraft = { ...tpl };
-      editingIsNew = isNew;
-      $("tplEditorTitle").textContent = isNew ? "إنشاء قالب طباعة جديد" : `تعديل قالب: ${tpl.name}`;
-      const form = $("tplEditorForm");
-      form.innerHTML = "";
-
-      const bindInput = (labelText, key, type = "text", placeholder = "") => {
-        const inp = type === "textarea"
-          ? el("textarea", { rows: "2", placeholder })
-          : el("input", { type, placeholder, value: editingDraft[key] ?? "" });
-        if (type === "textarea") inp.value = editingDraft[key] ?? "";
-        inp.addEventListener("input", () => { editingDraft[key] = inp.value; refreshEditorPreview(); });
-        return el("div", {}, [el("label", { text: labelText }), inp]);
-      };
-
-      const styleSel = el("select", {}, Object.entries(TEMPLATE_STYLE_LABELS).map(([k, v]) => el("option", { value: k, text: v })));
-      styleSel.value = editingDraft.style || "classic";
-      styleSel.addEventListener("change", () => { editingDraft.style = styleSel.value; refreshEditorPreview(); });
-
-      const paperSel = el("select", {}, [
-        el("option", { value: "a4", text: "ورق A4 رسمي" }),
-        el("option", { value: "thermal", text: "إيصال حراري 80mm" })
-      ]);
-      paperSel.value = editingDraft.paperSize || "a4";
-      paperSel.addEventListener("change", () => { editingDraft.paperSize = paperSel.value; refreshEditorPreview(); });
-
-      const fontSel = el("select", {}, [
-        el("option", { value: "small", text: "صغير" }),
-        el("option", { value: "medium", text: "متوسط (افتراضي)" }),
-        el("option", { value: "large", text: "كبير" })
-      ]);
-      fontSel.value = editingDraft.fontSize || "medium";
-      fontSel.addEventListener("change", () => { editingDraft.fontSize = fontSel.value; refreshEditorPreview(); });
-
-      const removeLogoBtn = el("button", {
-        class: "btn btn-outline btn-sm",
-        type: "button",
-        text: "إزالة الشعار",
-        style: editingDraft.logoUrl ? "" : "display:none;",
-        onClick: () => {
-          editingDraft.logoUrl = "";
-          logoUrlInput.value = "";
-          logoFileIn.value = "";
-          removeLogoBtn.style.display = "none";
-          refreshEditorPreview();
-        }
-      });
-      const logoFileIn = el("input", { type: "file", accept: "image/*", style: "font-size:11px;padding:6px;" });
-      logoFileIn.addEventListener("change", (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const img = new Image();
-        const r = new FileReader();
-        r.onload = () => {
-          img.onload = () => {
-            const maxDim = 220;
-            const ratio = Math.min(1, maxDim / Math.max(img.width, img.height));
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.max(1, Math.round(img.width * ratio));
-            canvas.height = Math.max(1, Math.round(img.height * ratio));
-            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-            editingDraft.logoUrl = canvas.toDataURL("image/png");
-            logoUrlInput.value = "(شعار مرفوع من جهازك)";
-            removeLogoBtn.style.display = "";
-            refreshEditorPreview();
-          };
-          img.src = String(r.result);
-        };
-        r.readAsDataURL(file);
-      });
-      const logoUrlInput = el("input", {
-        type: "url", placeholder: "https://... رابط الشعار (اختياري)",
-        value: /^https:/i.test(editingDraft.logoUrl || "") ? editingDraft.logoUrl : (editingDraft.logoUrl ? "(شعار مرفوع من جهازك)" : "")
-      });
-      logoUrlInput.addEventListener("input", () => {
-        if (!logoUrlInput.value.startsWith("(")) {
-          editingDraft.logoUrl = logoUrlInput.value.trim();
-          removeLogoBtn.style.display = editingDraft.logoUrl ? "" : "none";
-          refreshEditorPreview();
-        }
-      });
-
-      const toggles = [
-        ["showLogo", "إظهار الشعار"],
-        ["showHeader", "إظهار الترويسة"],
-        ["showAddress", "إظهار العنوان"],
-        ["showPhone", "إظهار رقم الهاتف"],
-        ["showTaxNumber", "إظهار الرقم الضريبي / السجل"],
-        ["showAmountWords", "المبلغ بالحروف (تفقيط)"],
-        ["showBalanceBoxes", "مربعات الرصيد السابق والمتبقي"],
-        ["showSignatures", "سطور التوقيعات"],
-        ["showStampCircle", "دائرة الختم الرسمي"],
-        ["showTerms", "مربع الشروط والملاحظات"],
-        ["showBarcodeSerial", "شريط الباركود التسلسلي"],
-        ["showPrintDate", "تاريخ ووقت الطباعة"],
-        ["showFooter", "تذييل المستند"]
-      ];
-      const toggleBox = el("div", { class: "toggle-grid" }, toggles.map(([k, lbl]) => {
-        const cb = el("input", { type: "checkbox" });
-        cb.checked = editingDraft[k] !== false;
-        cb.addEventListener("change", () => { editingDraft[k] = cb.checked; refreshEditorPreview(); });
-        return el("label", { class: "toggle-item" }, [cb, lbl]);
-      }));
-
-      form.append(
-        el("div", { class: "editor-section-title", text: "1. الشكل والهوية" }),
-        bindInput("اسم القالب", "name", "text", "مثال: وصل الفرع الرئيسي"),
-        el("div", { class: "form-grid" }, [
-          el("div", {}, [el("label", { text: "التصميم الأساسي" }), styleSel]),
-          el("div", {}, [el("label", { text: "حجم الورق الافتراضي" }), paperSel]),
-          el("div", {}, [el("label", { text: "حجم الخط" }), fontSel]),
-          bindInput("اللون الرئيسي", "accentColor", "color")
-        ]),
-        el("div", { class: "editor-section-title", text: "2. بيانات المتجر والشعار" }),
-        bindInput("اسم المتجر (اتركه فارغاً لاستخدام اسم المتجر بالإعدادات)", "storeName", "text", state.settings.storeName || ""),
-        bindInput("وصف / اسم الفرع", "subtitle", "text", "مثال: الفرع الرئيسي — قسم المبيعات"),
-        el("div", { class: "form-grid" }, [
-          bindInput("رقم الهاتف / الواتساب", "phone", "text", "0770xxxxxxx"),
-          bindInput("العنوان", "address", "text", "بغداد — المنصور"),
-          bindInput("رقم السجل التجاري / الضريبي", "taxNumber", "text", "اختياري")
-        ]),
-        el("div", { class: "form-grid" }, [
-          el("div", {}, [el("label", { text: "رابط الشعار (HTTPS)" }), logoUrlInput]),
-          el("div", {}, [el("label", { text: "أو رفع صورة شعار من الكمبيوتر" }), logoFileIn])
-        ]),
-        removeLogoBtn,
-        el("div", { class: "editor-section-title", text: "3. النصوص والتوقيعات" }),
-        bindInput("نص الترويسة المخصص", "headerText", "text", state.settings.invoiceHeader || ""),
-        bindInput("نص الشروط / الملاحظات الثابتة", "termsText", "textarea", "مثال: البضاعة المباعة لا ترد إلا خلال 3 أيام"),
-        bindInput("نص التذييل المخصص", "footerText", "text", state.settings.invoiceFooter || ""),
-        el("div", { class: "form-grid" }, [
-          bindInput("عنوان التوقيع الأيمن", "sigRightLabel", "text"),
-          bindInput("عنوان التوقيع الأيسر", "sigLeftLabel", "text")
-        ]),
-        el("div", { class: "editor-section-title", text: "4. العناصر الظاهرة في الطباعة" }),
-        toggleBox
-      );
-
-      refreshEditorPreview();
-      $("tplEditorBackdrop").classList.add("open");
-    }
-
-    function closeTemplateEditor() {
-      $("tplEditorBackdrop").classList.remove("open");
-      editingDraft = null;
-    }
-
-    $("tplCloseEditorBtn").addEventListener("click", closeTemplateEditor);
-    $("tplEditorBackdrop").addEventListener("click", (e) => { if (e.target === $("tplEditorBackdrop")) closeTemplateEditor(); });
-
-    $("tplSaveBtn").addEventListener("click", () => {
-      if (!editingDraft) return;
-      editingDraft.name = (editingDraft.name || "").trim() || "قالب بدون اسم";
-      if (editingIsNew) {
-        printTemplates.push({ ...editingDraft });
-        activePrintTemplateId = editingDraft.id;
-      } else {
-        const idx = printTemplates.findIndex((t) => t.id === editingDraft.id);
-        if (idx >= 0) printTemplates[idx] = { ...editingDraft };
-        else printTemplates.push({ ...editingDraft });
-      }
-      savePrintTemplates();
-      closeTemplateEditor();
-      if ($("printModalBackdrop").classList.contains("open")) {
-        $("printPaperSize").value = getActiveTemplate().paperSize || "a4";
-        renderPrintSheet();
-      }
-      showToast("تم حفظ القالب بنجاح");
-    });
-
-    $("tplDuplicateFromEditorBtn").addEventListener("click", () => {
-      if (!editingDraft) return;
-      const copy = {
-        ...editingDraft,
-        id: `tpl_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        name: `نسخة من ${(editingDraft.name || "قالب").trim()}`
-      };
-      printTemplates.push(copy);
-      activePrintTemplateId = copy.id;
-      savePrintTemplates();
-      closeTemplateEditor();
-      if ($("printModalBackdrop").classList.contains("open")) {
-        $("printPaperSize").value = copy.paperSize || "a4";
-        renderPrintSheet();
-      }
-      showToast(`تم الحفظ كقالب جديد: ${copy.name}`);
-    });
-
-    // =========================================================================
-    // Official Printable Receipts & Account Statements (A4 + Thermal 80mm)
-    // =========================================================================
-    let currentPrintRenderer = null;
-    let currentWaUrl = null;
-
-    function numberToArabicWords(num) {
-      const raw = Number(num) || 0;
-      const n = Math.floor(Math.abs(raw));
-      const cur = state.settings.currencySymbol || "د.ع";
-      if (n === 0) return `صفر ${cur} (لا يوجد رصيد مستحق)`;
-      const ones = ["", "واحد", "اثنان", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة",
-        "عشرة", "أحد عشر", "اثنا عشر", "ثلاثة عشر", "أربعة عشر", "خمسة عشر", "ستة عشر", "سبعة عشر", "ثمانية عشر", "تسعة عشر"];
-      const tens = ["", "", "عشرون", "ثلاثون", "أربعون", "خمسون", "ستون", "سبعون", "ثمانون", "تسعون"];
-      const hundreds = ["", "مائة", "مائتان", "ثلاثمائة", "أربعمائة", "خمسمائة", "ستمائة", "سبعمائة", "ثمانمائة", "تسعمائة"];
-      const group = (x) => {
-        const parts = [];
-        const h = Math.floor(x / 100);
-        const r = x % 100;
-        if (h) parts.push(hundreds[h]);
-        if (r > 0) {
-          if (r < 20) parts.push(ones[r]);
-          else {
-            const u = r % 10;
-            const t = Math.floor(r / 10);
-            if (u) parts.push(`${ones[u]} و${tens[t]}`);
-            else parts.push(tens[t]);
-          }
-        }
-        return parts.join(" و");
-      };
-      const segments = [];
-      const billions = Math.floor(n / 1e9);
-      const millions = Math.floor((n % 1e9) / 1e6);
-      const thousands = Math.floor((n % 1e6) / 1e3);
-      const rest = n % 1e3;
-      if (billions) segments.push(billions === 1 ? "مليار" : billions === 2 ? "ملياران" : `${group(billions)} ${billions <= 10 ? "مليارات" : "مليار"}`);
-      if (millions) segments.push(millions === 1 ? "مليون" : millions === 2 ? "مليونان" : `${group(millions)} ${millions <= 10 ? "ملايين" : "مليون"}`);
-      if (thousands) segments.push(thousands === 1 ? "ألف" : thousands === 2 ? "ألفان" : `${group(thousands)} ${thousands <= 10 ? "آلاف" : "ألف"}`);
-      if (rest) segments.push(group(rest));
-      const prefix = raw < 0 ? "رصيد دائن للزبون: فقط " : "فقط ";
-      return `${prefix}${segments.join(" و")} ${cur} لا غير`;
-    }
-
-    function shortSerial(prefix, id) {
-      const clean = String(id || genId()).replace(/[^a-zA-Z0-9]/g, "").slice(0, 8).toUpperCase();
-      return `${prefix}-${clean || Date.now().toString().slice(-6)}`;
-    }
-
-    function buildDocHeader(badgeText, badgeClass, serialNo, dateMs, tpl) {
-      const logoSrc = tpl.showLogo !== false ? sanitizeSafeImageUrl(tpl.logoUrl) : "";
-      const storeTitle = (tpl.storeName || "").trim() || state.settings.storeName || "نقطة بيع";
-      const headerLine = (tpl.headerText || "").trim() || state.settings.invoiceHeader || "";
-      const subBits = [
-        tpl.showAddress !== false && tpl.address ? `📍 ${tpl.address}` : "",
-        tpl.showPhone !== false && tpl.phone ? `📞 ${tpl.phone}` : "",
-        tpl.showTaxNumber !== false && tpl.taxNumber ? `سجل/ضريبي: ${tpl.taxNumber}` : ""
-      ].filter(Boolean);
-
-      return el("div", { class: "doc-header" }, [
-        el("div", { class: "doc-brand" }, [
-          logoSrc ? el("img", { class: "doc-logo", src: logoSrc, alt: "شعار المتجر" }) : null,
-          el("h2", { text: storeTitle }),
-          tpl.subtitle ? el("p", { style: "font-weight:700;", text: tpl.subtitle }) : null,
-          tpl.showHeader !== false && headerLine ? el("p", { text: headerLine }) : null,
-          subBits.length ? el("div", { class: "doc-sub-info", text: subBits.join("  |  ") }) : null
-        ]),
-        el("div", { class: "doc-badge-box" }, [
-          el("div", { class: `doc-type-title ${badgeClass}`, text: badgeText }),
-          el("div", { class: "doc-meta-line", text: `رقم المستند: ${serialNo}` }),
-          el("div", { class: "doc-meta-line", text: `التاريخ: ${fmtDate(dateMs)}` })
-        ])
-      ]);
-    }
-
-    function buildDocSignatures(rightFallback, leftFallback, tpl) {
-      if (tpl.showSignatures === false) return null;
-      const rightLabel = (tpl.sigRightLabel || "").trim() || rightFallback;
-      const leftLabel = (tpl.sigLeftLabel || "").trim() || leftFallback;
-      return el("div", { class: "doc-signatures" }, [
-        el("div", { class: "doc-sig-box" }, [
-          el("div", { text: rightLabel }),
-          el("div", { class: "doc-sig-line", text: "التوقيع / الاسم" })
-        ]),
-        el("div", { class: "doc-sig-box" }, [
-          el("div", { text: leftLabel }),
-          tpl.showStampCircle !== false ? el("div", { class: "doc-stamp-circle", text: "الختم الرسمي" }) : null,
-          el("div", { class: "doc-sig-line", style: tpl.showStampCircle !== false ? "margin-top:8px;" : "", text: "التوقيع / الختم" })
-        ])
-      ]);
-    }
-
-    function buildDocExtras(serialNo, tpl) {
-      const nodes = [];
-      if (tpl.showTerms !== false && (tpl.termsText || "").trim()) {
-        nodes.push(el("div", { class: "doc-terms", text: tpl.termsText.trim() }));
-      }
-      if (tpl.showBarcodeSerial !== false) {
-        nodes.push(el("div", { class: "doc-barcode-strip" }, [
-          el("div", { class: "doc-barcode-bars" }),
-          el("div", { text: `*${serialNo}*` })
-        ]));
-      }
-      return nodes;
-    }
-
-    function buildDocFooter(tpl) {
-      if (tpl.showFooter === false && tpl.showPrintDate === false) return null;
-      const footText = (tpl.footerText || "").trim() || state.settings.invoiceFooter || "شكراً لتعاملكم معنا";
-      return el("div", { class: "doc-footer" }, [
-        tpl.showFooter !== false ? el("div", { text: footText }) : null,
-        tpl.showPrintDate !== false ? el("div", { style: "font-size:0.85em;color:#64748b;margin-top:3px;", text: `طُبع بتاريخ: ${fmtDate(Date.now())}` }) : null
-      ]);
-    }
-
-    function renderPrintSheet() {
-      if (!currentPrintRenderer) return;
-      const tpl = getActiveTemplate();
-      const paper = $("printPaperSize").value || tpl.paperSize || "a4";
-      const node = currentPrintRenderer(paper, tpl);
-      node.classList.add(paper === "thermal" ? "paper-thermal" : "paper-a4");
-
-      const host = $("printPreviewHost");
-      host.innerHTML = "";
-      host.appendChild(node);
-
-      const mount = $("printMount");
-      mount.innerHTML = "";
-      mount.appendChild(node.cloneNode(true));
-    }
-
-    function openPrintModal({ title, renderer, waUrl = null, showDateFilter = false }) {
-      syncPrintTemplateSelect();
-      const tpl = getActiveTemplate();
-      $("printPaperSize").value = tpl.paperSize || "a4";
-      $("printModalTitle").textContent = title;
-      currentPrintRenderer = renderer;
-      currentWaUrl = waUrl;
-      $("printWaShareBtn").style.display = waUrl ? "inline-flex" : "none";
-      $("printDateFilterBar").style.display = showDateFilter ? "flex" : "none";
-      renderPrintSheet();
-      $("printModalBackdrop").classList.add("open");
-    }
-
-    function closePrintModal() {
-      $("printModalBackdrop").classList.remove("open");
-    }
-
-    $("printCloseBtn").addEventListener("click", closePrintModal);
-    $("printModalBackdrop").addEventListener("click", (e) => { if (e.target === $("printModalBackdrop")) closePrintModal(); });
-    $("printTemplateSelect").addEventListener("change", () => {
-      activePrintTemplateId = $("printTemplateSelect").value;
-      const tpl = getActiveTemplate();
-      $("printPaperSize").value = tpl.paperSize || "a4";
-      renderPrintSheet();
-    });
-    $("printEditTemplateBtn").addEventListener("click", () => openTemplateEditor(getActiveTemplate()));
-    $("printPaperSize").addEventListener("change", renderPrintSheet);
-    $("printExecuteBtn").addEventListener("click", () => {
-      renderPrintSheet();
-      window.print();
-    });
-    $("printWaShareBtn").addEventListener("click", () => {
-      if (currentWaUrl) window.open(currentWaUrl, "_blank", "noopener");
-    });
-    $("stmtApplyFilterBtn").addEventListener("click", renderPrintSheet);
-    $("stmtClearFilterBtn").addEventListener("click", () => {
-      $("stmtDateFrom").value = "";
-      $("stmtDateTo").value = "";
-      renderPrintSheet();
-    });
-
-    function buildWhatsAppUrl(phone, text) {
-      const cleanPhone = String(phone || "").replace(/[^\d]/g, "");
-      if (!cleanPhone) return null;
-      return `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(text)}`;
-    }
-
-    function formatWaTemplate(template, vars) {
-      return String(template || "")
-        .replaceAll("{name}", vars.name ?? "")
-        .replaceAll("{amount}", Number(vars.amount || 0).toLocaleString("en-US"))
-        .replaceAll("{new_total}", Number(vars.new_total || 0).toLocaleString("en-US"))
-        .replaceAll("{note}", vars.note ?? "")
-        .replaceAll("{currency}", state.settings.currencySymbol || "د.ع");
-    }
-
-    function buildDebtReceiptNode(customer, tx, prevBalance, newBalance, tpl) {
-      const isPayment = tx.type === "PAYMENT";
-      const serial = shortSerial(isPayment ? "PAY" : "DBT", tx.id);
-      const sheet = el("div", { class: "doc-sheet" }, [
-        buildDocHeader(isPayment ? "وصل قبض / تسديد" : "سند قيد دين", isPayment ? "payment" : "debt", serial, tx.timestamp, tpl),
-        el("div", { class: "doc-info-grid" }, [
-          el("div", { class: "doc-info-item" }, [el("span", { text: isPayment ? "استلمنا من السيد:" : "قُيّد على حساب السيد:" }), el("span", { text: customer.name || "-" })]),
-          el("div", { class: "doc-info-item" }, [el("span", { text: "رقم الهاتف:" }), el("span", { text: customer.phone || "-" })]),
-          el("div", { class: "doc-info-item" }, [el("span", { text: "نوع السند:" }), el("span", { text: isPayment ? "تسديد دفعة من الحساب" : "إضافة مبلغ دين" })]),
-          el("div", { class: "doc-info-item" }, [el("span", { text: "طريقة القيد:" }), el("span", { text: isPayment ? "نقداً / واصل" : "آجل / على الحساب" })])
-        ]),
-        el("div", { class: `doc-amount-hero ${isPayment ? "payment" : "debt"}` }, [
-          el("div", { class: "lbl", text: isPayment ? "المبلغ المستلم" : "المبلغ المضاف على الحساب" }),
-          el("div", { class: "val", text: fmtMoney(tx.amount) }),
-          tpl.showAmountWords !== false ? el("div", { class: "words", text: numberToArabicWords(tx.amount) }) : null
-        ]),
-        tpl.showBalanceBoxes !== false ? el("div", { class: "doc-kpi-row" }, [
-          el("div", { class: "doc-kpi-box" }, [
-            el("div", { class: "k-lbl", text: "الرصيد السابق" }),
-            el("div", { class: "k-val", text: fmtMoney(prevBalance) })
-          ]),
-          el("div", { class: `doc-kpi-box ${isPayment ? "success" : "danger"}` }, [
-            el("div", { class: "k-lbl", text: isPayment ? "المبلغ المسدّد" : "المبلغ المضاف" }),
-            el("div", { class: "k-val", text: `${isPayment ? "− " : "+ "}${fmtMoney(tx.amount)}` })
-          ]),
-          el("div", { class: "doc-kpi-box highlight" }, [
-            el("div", { class: "k-lbl", text: "الرصيد المتبقي" }),
-            el("div", { class: "k-val", text: fmtMoney(newBalance) })
-          ])
-        ]) : null,
-        el("div", { class: "doc-note-box" }, [
-          el("strong", { text: "البيان / الملاحظة: " }),
-          tx.note || (isPayment ? "تسديد دفعة من الذمة المالية." : "قيد دين على الحساب.")
-        ]),
-        ...buildDocExtras(serial, tpl),
-        buildDocSignatures(isPayment ? "توقيع المسلّم / الزبون" : "توقيع الزبون / المقر بالذمة", "توقيع المحاسب / ختم المتجر", tpl),
-        buildDocFooter(tpl)
-      ]);
-      return applyTemplateStyle(sheet, tpl);
-    }
-
-    // 1. Official Debt Payment / Debt Addition Receipt
-    function openDebtReceiptPreview(customer, tx, prevBalance, newBalance) {
-      const isPayment = tx.type === "PAYMENT";
-      const waMsg = formatWaTemplate(
-        isPayment ? state.settings.whatsappPaymentMessage : state.settings.whatsappDebtMessage,
-        { name: customer.name, amount: tx.amount, new_total: newBalance, note: tx.note || "" }
-      ) || (isPayment
-        ? `مرحباً ${customer.name}، تم استلام مبلغ ${fmtMoney(tx.amount)} بنجاح. الرصيد المتبقي: ${fmtMoney(newBalance)}.`
-        : `مرحباً ${customer.name}، تم إضافة مبلغ ${fmtMoney(tx.amount)} لحسابكم (${tx.note || ""}). الرصيد الحالي: ${fmtMoney(newBalance)}.`);
-      const waUrl = buildWhatsAppUrl(customer.phone, waMsg);
-
-      openPrintModal({
-        title: isPayment ? "وصل قبض / تسديد رسمي" : "وصل إضافة دين رسمي",
-        waUrl,
-        renderer: (_, tpl) => buildDebtReceiptNode(customer, tx, prevBalance, newBalance, tpl)
-      });
-    }
-
-    // 2. Official Full Customer Account Statement (with optional date filter)
-    function openAccountStatementPreview(customer) {
-      $("stmtDateFrom").value = "";
-      $("stmtDateTo").value = "";
-      const totalBal = customerBalance(customer.id);
-      const waMsg = `مرحباً ${customer.name}، تحية طيبة من ${state.settings.storeName || "متجرنا"}. صافي الرصيد الحالي في حسابكم هو: ${fmtMoney(totalBal)}.`;
-      const waUrl = buildWhatsAppUrl(customer.phone, waMsg);
-
-      openPrintModal({
-        title: `كشف حساب: ${customer.name}`,
-        waUrl,
-        showDateFilter: true,
-        renderer: (_, tpl) => {
-          const fromStr = $("stmtDateFrom").value;
-          const toStr = $("stmtDateTo").value;
-          const fromMs = fromStr ? new Date(`${fromStr}T00:00:00`).getTime() : null;
-          const toMs = toStr ? new Date(`${toStr}T23:59:59.999`).getTime() : null;
-
-          const allTxs = [...state.debts.filter((d) => d.customerId === customer.id)]
-            .sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0));
-
-          let openingBalance = 0;
-          const periodTxs = [];
-          allTxs.forEach((tx) => {
-            const ts = Number(tx.timestamp) || 0;
-            const signed = tx.type === "PAYMENT" ? -Number(tx.amount || 0) : Number(tx.amount || 0);
-            if (fromMs !== null && ts < fromMs) openingBalance += signed;
-            else if (toMs !== null && ts > toMs) { /* after period */ }
-            else periodTxs.push(tx);
-          });
-
-          let running = openingBalance;
-          let sumDebts = 0;
-          let sumPayments = 0;
-          const rows = [];
-
-          if (fromMs !== null) {
-            rows.push(el("tr", {}, [
-              el("td", { text: "-" }), el("td", { text: fromStr }),
-              el("td", { text: "رصيد افتتاحي" }), el("td", { text: "رصيد مرحّل قبل الفترة المحددة" }),
-              el("td", { class: "doc-num", text: "-" }), el("td", { class: "doc-num", text: "-" }),
-              el("td", { class: "doc-num", text: fmtMoney(openingBalance) })
-            ]));
-          }
-
-          periodTxs.forEach((tx, idx) => {
-            const amt = Number(tx.amount || 0);
-            const isPay = tx.type === "PAYMENT";
-            if (isPay) { sumPayments += amt; running -= amt; }
-            else { sumDebts += amt; running += amt; }
-
-            rows.push(el("tr", {}, [
-              el("td", { text: String(idx + 1) }),
-              el("td", { text: fmtDate(tx.timestamp) }),
-              el("td", { text: isPay ? "تسديد" : "دين" }),
-              el("td", { text: tx.note || "-" }),
-              el("td", { class: "doc-num plus", text: isPay ? "-" : fmtMoney(amt) }),
-              el("td", { class: "doc-num minus", text: isPay ? fmtMoney(amt) : "-" }),
-              el("td", { class: "doc-num", text: fmtMoney(running) })
-            ]));
-          });
-
-          if (!rows.length) {
-            rows.push(el("tr", {}, [el("td", { colspan: "7", style: "text-align:center;color:#64748b;padding:18px;", text: "لا توجد حركات مسجّلة خلال هذه الفترة" })]));
-          }
-
-          const serial = shortSerial("STM", customer.id);
-          const periodLabel = (fromStr || toStr) ? `${fromStr || "البداية"} إلى ${toStr || "اليوم"}` : "كشف كامل منذ بداية التعامل";
-
-          const sheet = el("div", { class: "doc-sheet" }, [
-            buildDocHeader("كشف حساب زبون", "statement", serial, Date.now(), tpl),
-            el("div", { class: "doc-info-grid" }, [
-              el("div", { class: "doc-info-item" }, [el("span", { text: "اسم الزبون:" }), el("span", { text: customer.name || "-" })]),
-              el("div", { class: "doc-info-item" }, [el("span", { text: "رقم الهاتف:" }), el("span", { text: customer.phone || "-" })]),
-              el("div", { class: "doc-info-item" }, [el("span", { text: "الفترة:" }), el("span", { text: periodLabel })]),
-              el("div", { class: "doc-info-item" }, [el("span", { text: "عدد الحركات:" }), el("span", { text: String(periodTxs.length) })])
-            ]),
-            tpl.showBalanceBoxes !== false ? el("div", { class: "doc-kpi-row" }, [
-              el("div", { class: "doc-kpi-box danger" }, [el("div", { class: "k-lbl", text: "إجمالي الديون (مدين)" }), el("div", { class: "k-val", text: fmtMoney(sumDebts) })]),
-              el("div", { class: "doc-kpi-box success" }, [el("div", { class: "k-lbl", text: "إجمالي التسديدات (دائن)" }), el("div", { class: "k-val", text: fmtMoney(sumPayments) })]),
-              el("div", { class: "doc-kpi-box highlight" }, [el("div", { class: "k-lbl", text: "صافي الرصيد المتبقي" }), el("div", { class: "k-val", text: fmtMoney(running) })])
-            ]) : null,
-            el("table", { class: "doc-table" }, [
-              el("thead", {}, [
-                el("tr", {}, [
-                  el("th", { text: "#" }), el("th", { text: "التاريخ" }), el("th", { text: "النوع" }),
-                  el("th", { text: "البيان / الملاحظة" }), el("th", { text: "دين (+)" }),
-                  el("th", { text: "تسديد (−)" }), el("th", { text: "الرصيد" })
-                ])
-              ]),
-              el("tbody", {}, rows),
-              el("tfoot", {}, [
-                el("tr", {}, [
-                  el("td", { colspan: "4", text: "الإجمالي للفترة والرصيد النهائي" }),
-                  el("td", { class: "doc-num plus", text: fmtMoney(sumDebts) }),
-                  el("td", { class: "doc-num minus", text: fmtMoney(sumPayments) }),
-                  el("td", { class: "doc-num", text: fmtMoney(running) })
-                ])
-              ])
-            ]),
-            tpl.showAmountWords !== false ? el("div", { class: "doc-note-box", style: "text-align:center;font-weight:700;", text: `الرصيد المستحق كتابةً: ${numberToArabicWords(running)}` }) : null,
-            ...buildDocExtras(serial, tpl),
-            buildDocSignatures("مصادقة الزبون", "المحاسب / الختم الرسمي", tpl),
-            buildDocFooter(tpl)
-          ]);
-          return applyTemplateStyle(sheet, tpl);
-        }
-      });
-    }
-
-    // 3. Official POS / Order Invoice Receipt
-    function openOrderReceiptPreview(order) {
-      const isCredit = order.paymentType === "CREDIT";
-      const items = Array.isArray(order.items) ? order.items : [];
-      const customer = state.customers.find((c) => c.id === order.customerId);
-      const serial = shortSerial("INV", order.id);
-      const waMsg = `فاتورة من ${state.settings.storeName || "نقطة بيع"}\nرقم: ${serial}\nالنوع: ${isCredit ? "آجل" : "نقدي"}\nالإجمالي: ${fmtMoney(order.total)}`;
-      const waUrl = customer?.phone ? buildWhatsAppUrl(customer.phone, waMsg) : null;
-
-      openPrintModal({
-        title: `فاتورة بيع — ${serial}`,
-        waUrl,
-        renderer: (_, tpl) => {
-          const sheet = el("div", { class: "doc-sheet" }, [
-            buildDocHeader(isCredit ? "فاتورة بيع آجل" : "فاتورة بيع نقدي", isCredit ? "debt" : "payment", serial, order.timestamp, tpl),
-            el("div", { class: "doc-info-grid" }, [
-              el("div", { class: "doc-info-item" }, [el("span", { text: "اسم الزبون:" }), el("span", { text: order.customerName || "زبون نقدي عام" })]),
-              el("div", { class: "doc-info-item" }, [el("span", { text: "طريقة الدفع:" }), el("span", { text: isCredit ? "آجل (على الحساب)" : "نقدي (واصل)" })])
-            ]),
-            el("table", { class: "doc-table" }, [
-              el("thead", {}, [el("tr", {}, [el("th", { text: "#" }), el("th", { text: "المادة" }), el("th", { text: "الكمية" }), el("th", { text: "السعر" }), el("th", { text: "المجموع" })])]),
-              el("tbody", {}, items.length ? items.map((item, idx) => el("tr", {}, [
-                el("td", { text: String(idx + 1) }),
-                el("td", { text: item.name || "-" }),
-                el("td", { text: String(item.quantity || 1) }),
-                el("td", { class: "doc-num", text: fmtMoney(item.price) }),
-                el("td", { class: "doc-num", text: fmtMoney(Number(item.price || 0) * Number(item.quantity || 1)) })
-              ])) : [el("tr", {}, [el("td", { colspan: "5", style: "text-align:center;", text: "لا توجد تفاصيل مواد" })])]),
-              el("tfoot", {}, [el("tr", {}, [el("td", { colspan: "4", text: "الإجمالي النهائي" }), el("td", { class: "doc-num", text: fmtMoney(order.total) })])])
-            ]),
-            el("div", { class: `doc-amount-hero ${isCredit ? "debt" : "payment"}` }, [
-              el("div", { class: "lbl", text: "صافي قيمة الفاتورة" }),
-              el("div", { class: "val", text: fmtMoney(order.total) }),
-              tpl.showAmountWords !== false ? el("div", { class: "words", text: numberToArabicWords(order.total) }) : null
-            ]),
-            ...buildDocExtras(serial, tpl),
-            buildDocSignatures("توقيع المستلم", "توقيع البائع / الختم", tpl),
-            buildDocFooter(tpl)
-          ]);
-          return applyTemplateStyle(sheet, tpl);
-        }
-      });
-    }
-
-    // 4. Official Installment Payment Receipt
-    function openInstallmentReceiptPreview(inst, payment) {
-      const rem = Math.max(0, Number(inst.totalAmount || 0) - Number(inst.paidAmount || 0));
-      const serial = shortSerial("INS", inst.id);
-      const waMsg = `مرحباً ${inst.customerName}، تم استلام قسط بمبلغ ${fmtMoney(payment.amount)} عن (${inst.itemDescription}). المتبقي: ${fmtMoney(rem)}.`;
-      const waUrl = buildWhatsAppUrl(inst.customerPhone, waMsg);
-
-      openPrintModal({
-        title: `وصل تسديد قسط — ${inst.customerName}`,
-        waUrl,
-        renderer: (_, tpl) => {
-          const sheet = el("div", { class: "doc-sheet" }, [
-            buildDocHeader("وصل تسديد قسط", "payment", serial, payment.date, tpl),
-            el("div", { class: "doc-info-grid" }, [
-              el("div", { class: "doc-info-item" }, [el("span", { text: "اسم الزبون:" }), el("span", { text: inst.customerName || "-" })]),
-              el("div", { class: "doc-info-item" }, [el("span", { text: "الهاتف:" }), el("span", { text: inst.customerPhone || "-" })]),
-              el("div", { class: "doc-info-item" }, [el("span", { text: "السلعة / العقد:" }), el("span", { text: inst.itemDescription || "-" })]),
-              el("div", { class: "doc-info-item" }, [el("span", { text: "الاستحقاق القادم:" }), el("span", { text: rem <= 0 ? "مكتمل بالكامل" : new Date(Number(inst.nextDueDate || Date.now())).toLocaleDateString("ar-IQ") })])
-            ]),
-            el("div", { class: "doc-amount-hero payment" }, [
-              el("div", { class: "lbl", text: "مبلغ القسط المستلم" }),
-              el("div", { class: "val", text: fmtMoney(payment.amount) }),
-              tpl.showAmountWords !== false ? el("div", { class: "words", text: numberToArabicWords(payment.amount) }) : null
-            ]),
-            tpl.showBalanceBoxes !== false ? el("div", { class: "doc-kpi-row" }, [
-              el("div", { class: "doc-kpi-box" }, [el("div", { class: "k-lbl", text: "إجمالي العقد" }), el("div", { class: "k-val", text: fmtMoney(inst.totalAmount) })]),
-              el("div", { class: "doc-kpi-box success" }, [el("div", { class: "k-lbl", text: "مجموع المدفوع" }), el("div", { class: "k-val", text: fmtMoney(inst.paidAmount) })]),
-              el("div", { class: "doc-kpi-box highlight" }, [el("div", { class: "k-lbl", text: "المتبقي" }), el("div", { class: "k-val", text: fmtMoney(rem) })])
-            ]) : null,
-            el("div", { class: "doc-note-box" }, [el("strong", { text: "ملاحظة: " }), payment.note || "تسديد قسط"]),
-            ...buildDocExtras(serial, tpl),
-            buildDocSignatures("توقيع الدافع / الزبون", "توقيع المحاسب / ختم المتجر", tpl),
-            buildDocFooter(tpl)
-          ]);
-          return applyTemplateStyle(sheet, tpl);
-        }
-      });
-    }
-
-    // 5. Official Installment Contract Statement
-    function openInstallmentStatementPreview(inst) {
-      const rem = Math.max(0, Number(inst.totalAmount || 0) - Number(inst.paidAmount || 0));
-      const payments = Array.isArray(inst.payments) ? inst.payments : [];
-      const serial = shortSerial("CNT", inst.id);
-      const waMsg = `مرحباً ${inst.customerName}، ملخص عقد التقسيط (${inst.itemDescription}): الإجمالي ${fmtMoney(inst.totalAmount)}، المدفوع ${fmtMoney(inst.paidAmount)}، المتبقي ${fmtMoney(rem)}.`;
-      const waUrl = buildWhatsAppUrl(inst.customerPhone, waMsg);
-
-      openPrintModal({
-        title: `كشف عقد تقسيط: ${inst.customerName}`,
-        waUrl,
-        renderer: (_, tpl) => {
-          const sheet = el("div", { class: "doc-sheet" }, [
-            buildDocHeader("كشف عقد تقسيط", "statement", serial, Date.now(), tpl),
-            el("div", { class: "doc-info-grid" }, [
-              el("div", { class: "doc-info-item" }, [el("span", { text: "اسم الزبون:" }), el("span", { text: inst.customerName || "-" })]),
-              el("div", { class: "doc-info-item" }, [el("span", { text: "الهاتف:" }), el("span", { text: inst.customerPhone || "-" })]),
-              el("div", { class: "doc-info-item" }, [el("span", { text: "السلعة:" }), el("span", { text: inst.itemDescription || "-" })]),
-              el("div", { class: "doc-info-item" }, [el("span", { text: "عدد الأشهر / القسط:" }), el("span", { text: `${inst.installmentMonths} شهر (${fmtMoney(inst.monthlyInstallment)})` })])
-            ]),
-            tpl.showBalanceBoxes !== false ? el("div", { class: "doc-kpi-row" }, [
-              el("div", { class: "doc-kpi-box" }, [el("div", { class: "k-lbl", text: "قيمة العقد" }), el("div", { class: "k-val", text: fmtMoney(inst.totalAmount) })]),
-              el("div", { class: "doc-kpi-box success" }, [el("div", { class: "k-lbl", text: "إجمالي المدفوع" }), el("div", { class: "k-val", text: fmtMoney(inst.paidAmount) })]),
-              el("div", { class: "doc-kpi-box highlight" }, [el("div", { class: "k-lbl", text: "المتبقي" }), el("div", { class: "k-val", text: rem <= 0 ? "مكتمل" : fmtMoney(rem) })])
-            ]) : null,
-            el("table", { class: "doc-table" }, [
-              el("thead", {}, [el("tr", {}, [el("th", { text: "#" }), el("th", { text: "التاريخ" }), el("th", { text: "المبلغ المدفوع" }), el("th", { text: "ملاحظة" })])]),
-              el("tbody", {}, payments.length ? payments.map((p, idx) => el("tr", {}, [
-                el("td", { text: String(idx + 1) }),
-                el("td", { text: fmtDate(p.date) }),
-                el("td", { class: "doc-num minus", text: fmtMoney(p.amount) }),
-                el("td", { text: p.note || "-" })
-              ])) : [el("tr", {}, [el("td", { colspan: "4", style: "text-align:center;", text: "لا توجد دفعات مسجلة بعد" })])])
-            ]),
-            ...buildDocExtras(serial, tpl),
-            buildDocSignatures("توقيع الزبون", "المحاسب / الختم الرسمي", tpl),
-            buildDocFooter(tpl)
-          ]);
-          return applyTemplateStyle(sheet, tpl);
-        }
-      });
-    }
-
-    // Initialize default templates before auth settles
-    loadPrintTemplates(null);
-    renderTemplatesManager();
-
-    // =========================================================================
-    // Phone QR Pairing & Data Transfer Modal
-    // =========================================================================
-    function renderQrOnCanvas(canvas, text) {
-      const ctx = canvas.getContext("2d");
-      const size = canvas.width;
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, size, size);
-      if (typeof window.qrcode !== "function") {
-        ctx.fillStyle = "#0f172a";
-        ctx.font = "bold 14px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("تأكد من اتصال الإنترنت لتوليد QR", size / 2, size / 2);
-        return false;
-      }
-      try {
-        const qr = window.qrcode(0, "M");
-        qr.addData(unescape(encodeURIComponent(text)));
-        qr.make();
-        const count = qr.getModuleCount();
-        const margin = 12;
-        const cell = (size - margin * 2) / count;
-        ctx.fillStyle = "#000000";
-        for (let r = 0; r < count; r++) {
-          for (let c = 0; c < count; c++) {
-            if (qr.isDark(r, c)) {
-              ctx.fillRect(
-                Math.floor(margin + c * cell),
-                Math.floor(margin + r * cell),
-                Math.ceil(cell),
-                Math.ceil(cell)
-              );
-            }
-          }
-        }
-        return true;
-      } catch (e) {
-        console.error("QR render error", e);
-        return false;
-      }
-    }
-
-    function updateQrPairModal() {
-      const urlInput = $("qrPairUrlInput");
-      const rawUrl = (urlInput.value || "").trim();
-      const safeUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : "";
-      const payload = JSON.stringify({
-        type: "pos_web_link",
-        url: safeUrl,
-        storeName: state.settings.storeName || "",
-        storeType: state.settings.storeBusinessType || "mobiles",
-        currency: state.settings.currencySymbol || "د.ع",
-        email: currentUser?.email || ""
-      });
-      renderQrOnCanvas($("qrPairCanvas"), payload);
-    }
-
-    $("openQrPairBtn").addEventListener("click", () => {
-      const urlInput = $("qrPairUrlInput");
-      if (!urlInput.value) {
-        if (/^https?:\/\//i.test(window.location.href)) {
-          urlInput.value = window.location.href;
-        }
-      }
-      updateQrPairModal();
-      $("qrPairBackdrop").classList.add("open");
-    });
-
-    $("qrPairRefreshBtn").addEventListener("click", () => {
-      updateQrPairModal();
-      showToast("تم تحديث رمز QR");
-    });
-
-    $("qrPairCloseBtn").addEventListener("click", () => {
-      $("qrPairBackdrop").classList.remove("open");
-    });
-
-    $("qrPairBackdrop").addEventListener("click", (e) => {
-      if (e.target === $("qrPairBackdrop")) $("qrPairBackdrop").classList.remove("open");
-    });
-
-    $("qrPairExportJsonBtn").addEventListener("click", () => {
-      const backupPayload = {
-        products: state.products || [],
-        customers: state.customers || [],
-        debtTransactions: state.debts || [],
-        orders: state.orders || [],
-        installments: state.installments || [],
-        categories: state.settings.categories || ["الكل"],
-        stores: state.settings.stores || ["المخزن الرئيسي"],
-        unitTypes: ["قطعة"],
-        appSettings: {
-          storeName: state.settings.storeName || "نظام إدارة المبيعات",
-          invoiceHeader: state.settings.invoiceHeader || "",
-          invoiceFooter: state.settings.invoiceFooter || "",
-          whatsappPaymentMessage: state.settings.whatsappPaymentMessage || "",
-          whatsappDebtMessage: state.settings.whatsappDebtMessage || "",
-          storeBusinessType: state.settings.storeBusinessType || "mobiles"
-        },
-        backupTimestamp: Date.now(),
-        version: 1
-      };
-      const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: "application/json;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      const d = new Date().toISOString().slice(0, 10);
-      a.download = `POS_FullBackup_Web_${d}.json`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-      showToast("تم تنزيل ملف النسخة الاحتياطية للهاتف");
-    });
-  </script>
 </body>
 </html>
